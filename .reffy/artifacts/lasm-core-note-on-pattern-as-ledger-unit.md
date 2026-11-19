@@ -51,6 +51,10 @@ that shaped it?* This note asks what the ledger already says about that.
 4. **The pattern and the binding record are different units, and both are
    needed.** The binding is structural. The pattern is an event. A pattern
    should cite the binding it was realized against.
+5. **The first divergence is in.** Patchrig's Gemini finding has a verdict
+   that came out holds where inconclusive was predicted. A rough overlay
+   measure, prediction against verdict, can be projected from existing
+   events (see *First Data Point*).
 
 ## The Mapping, Field by Field
 
@@ -107,6 +111,38 @@ Overlay error then becomes a projection, not a field. For a given code-book
 passage and version, it's the share of exposures whose correction disagreed
 with the judgment. If you split a passage into two sub-codes and that share
 jumps, you've gone below the code book's resolution.
+
+## First Data Point: A Prediction the Light Overruled
+
+*Added 2026-11-18, after `in-vitro-patching-gemini-finding-appended.md`
+(project `in-vitro-patching`).*
+
+Patchrig's second finding gives the first real divergence in the ledger
+between a preregistered expectation and a judgment:
+
+| Finding | Claim | Predicted | Verdict |
+| --- | --- | --- | --- |
+| First (positions 22–27) | four claims | as found | all four as predicted |
+| Second, `gemini-decision-1` (position 30) | `chart` | holds | holds |
+| Second, `gemini-decision-1` (position 31) | `explanation-and-training` | inconclusive | **holds** |
+
+So far that's six claims, five that matched and one that didn't. Three things
+follow:
+
+- **A rough overlay measure already exists in the data.** A version 2
+  `verdict.recorded` carries `predicted` next to `verdict`, so comparing the
+  two is a projection over events already appended. It needs no new schema.
+  It measures the standing mask (preregistered intent) against the light. It
+  does not measure case decisions against the light, which is the gap
+  described above.
+- **The divergence asks exactly the "which one is the error" question.** Was
+  the preregistration too cautious, or was the scorer too generous? The
+  ledger records the disagreement and leaves it unresolved, which is the
+  stance proposed below. Resolving it would take the missing case-level
+  ruling: a person saying the holds verdict stands, or doesn't.
+- **Six claims is far too few to talk about resolution.** One divergence in
+  six tells you nothing about where the code book stops being reliable. It
+  does show that the measure exists and is starting to collect data.
 
 ## Reconciling With the Binding Record
 
