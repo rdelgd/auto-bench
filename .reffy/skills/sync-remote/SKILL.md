@@ -18,6 +18,9 @@ Use this to link, publish, or inspect the shared remote workspace projection.
   only for `reffy remote init --provision` when it creates a manager actor. Held
   by the Paseo operator; never persisted by the CLI and never a substitute for
   `PASEO_TOKEN`.
+- `PASEO_APPLICATION_OWNER` — optional owner recorded in the application
+  descriptor sent by `init --provision` (`--owner` wins; falls back to
+  `git config user.email`).
 
 Provide them either by exporting them in your shell or by placing them in a
 `.env` file at the repo root — every `reffy remote` command auto-loads `.env`
@@ -28,8 +31,14 @@ precedence over `.env`.
 1. Ensure both values are available via the shell or `.env`; the CLI fails fast and names a missing one.
 2. First time: `reffy remote init --provision` to create the workspace and mint a token. Save the token immediately.
 3. `reffy remote status` to confirm linkage and identity.
-4. `reffy remote push` to import the full local `.reffy/` tree.
+4. `reffy remote push --dry-run` to preview adds, updates, and remote-only paths; then `reffy remote push` to import the full local `.reffy/` tree. Remote documents missing locally are kept and listed by default.
 5. `reffy remote snapshot` / `ls` / `cat` to inspect the remote projection.
+6. `reffy remote application get` / `set [--name] [--description] [--owner]` to inspect or describe the manager's Paseo application.
+
+## Deleting remote documents
+- Only `reffy remote push --prune` deletes remote documents missing locally. Use it from a checkout that holds every plan meant to stay published; a branch missing another branch's plans would delete them.
+- Preview pruning with `reffy remote push --dry-run --prune`. The 5% guard counts planned deletions without a verified archive counterpart against the project's pre-push document count. The preview lists all planned deletions and marks verified archive moves. Review the full list before pruning and use `--prune --force` only when the listed deletions are intended.
 
 ## Failure modes
 - A missing token makes the stored identifiers in `.reffy/state/remote.json` inert — set `PASEO_TOKEN`.
+- Remote-only paths listed after a push usually live on another git branch. Merge or push from that branch rather than pruning.
