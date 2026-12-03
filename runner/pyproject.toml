@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "auto-bench-runner"
+version = "0.1.0"
+description = "Runs lasm-conformance-fixtures against hosted stack applications and judges them with lasm-core"
+requires-python = ">=3.11"
+license = { text = "UNLICENSED" }
+# The standard library does the HTTP; lasm-core does the judging.
+dependencies = ["lasm-core"]
+classifiers = ["Private :: Do Not Upload"]
+
+[project.scripts]
+auto-bench-run = "auto_bench_runner.cli:main"
+
+[tool.uv.sources]
+lasm-core = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/auto_bench_runner"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src/auto_bench_runner", "tests"]

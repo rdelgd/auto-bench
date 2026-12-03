@@ -212,7 +212,7 @@ def test_foreign_events_are_ignored() -> None:
 
 def test_unreadable_policy_events_are_reported_and_skipped() -> None:
     events = seeded()
-    future: RecordedEvent = {**events[0], "streamVersion": 2, "schemaVersion": 2, "data": {"appliesTo": {}}}
+    future: RecordedEvent = {**events[0], "streamVersion": 2, "schemaVersion": 3, "data": {"appliesTo": {}}}
     malformed: RecordedEvent = {**events[0], "streamVersion": 3, "data": {**events[0]["data"], "decision": "maybe"}}  # type: ignore[dict-item]
     projection = project_decision_rules([*events, future, malformed])
     assert projection["rules"] == project_decision_rules(events)["rules"]

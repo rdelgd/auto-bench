@@ -1,0 +1,1732 @@
+{
+  "format": "lasm-conformance-fixtures",
+  "formatVersion": 1,
+  "suite": "governance-decision",
+  "source": {
+    "project": "nuveris",
+    "module": "apps/control_plane/tests/test_decisions.py",
+    "revision": "ff18f2c"
+  },
+  "draftNotes": [
+    "Pending, waiting on the format asks in nuveris message 014 (credential, rawBody, subjectState): missing-or-wrong-credential-is-unauthorized (django:GuideChecksTests.test_wrong_or_missing_bearer_returns_401); not-ready-is-unavailable (django:EndpointTests.test_unconfigured_receiver_returns_503); malformed-request-is-invalid (django:EndpointTests.test_malformed_request_returns_400)",
+    "Not converted: GuideChecksTests.test_unknown_protocol_returns_422 (the protocol envelope belongs to Paseo's old transport); RecordTests.test_decision_is_recorded and test_unknown_application_is_recorded_without_a_link (covered by the decision.made event and governance.read); EndpointTests.test_only_post_is_allowed (HTTP routing); EndpointTests.test_response_never_contains_a_token (read tokens dropped, D-008); test_decision_views.py (Django pages, front end, D-008)."
+  ],
+  "deviations": [
+    {
+      "subject": "django",
+      "case": "unknown-and-retired-applications-are-denied",
+      "path": "",
+      "observed": "see reason",
+      "reason": "Django's removed_at becomes the retired lifecycle state delivered by Paseo (D-014)."
+    },
+    {
+      "subject": "django",
+      "case": "amended-rule-applies-to-the-next-decision",
+      "path": "",
+      "observed": "see reason",
+      "reason": "Django edits the rule row in place. In the ledger an amendment is a new policy.accepted version."
+    },
+    {
+      "subject": "django",
+      "case": "missing-rule-fails-closed",
+      "path": "",
+      "observed": "see reason",
+      "reason": "Django deletes the rule row. Ledger policies can't be deleted, so the case starts with no policy for the action."
+    },
+    {
+      "subject": "django",
+      "case": "deny-policy-without-a-reason-is-rejected",
+      "path": "",
+      "observed": "see reason",
+      "reason": "Django stores a blank-reason deny and substitutes the no-rule reason when answering. Governance rejects the policy at acceptance (lasm_core policy.reason_required), which is stricter and keeps the same guarantee: a deny always carries a reason."
+    },
+    {
+      "subject": "django",
+      "case": "each-action-is-decided-by-the-policy",
+      "step": 0,
+      "path": "/decision_id",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "each-action-is-decided-by-the-policy",
+      "step": 0,
+      "path": "/projection_position",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "each-action-is-decided-by-the-policy",
+      "step": 0,
+      "path": "/basis",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django records the basis (rule:<action>) but doesn't return it."
+    },
+    {
+      "subject": "django",
+      "case": "each-action-is-decided-by-the-policy",
+      "step": 0,
+      "path": "/policy",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django did not cite."
+    },
+    {
+      "subject": "django",
+      "case": "each-action-is-decided-by-the-policy",
+      "step": 1,
+      "path": "/decision_id",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "each-action-is-decided-by-the-policy",
+      "step": 1,
+      "path": "/projection_position",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "each-action-is-decided-by-the-policy",
+      "step": 1,
+      "path": "/basis",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django records the basis (rule:<action>) but doesn't return it."
+    },
+    {
+      "subject": "django",
+      "case": "each-action-is-decided-by-the-policy",
+      "step": 1,
+      "path": "/policy",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django did not cite."
+    },
+    {
+      "subject": "django",
+      "case": "each-action-is-decided-by-the-policy",
+      "step": 2,
+      "path": "/decision_id",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "each-action-is-decided-by-the-policy",
+      "step": 2,
+      "path": "/projection_position",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "each-action-is-decided-by-the-policy",
+      "step": 2,
+      "path": "/basis",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django records the basis (rule:<action>) but doesn't return it."
+    },
+    {
+      "subject": "django",
+      "case": "each-action-is-decided-by-the-policy",
+      "step": 2,
+      "path": "/policy",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django did not cite."
+    },
+    {
+      "subject": "django",
+      "case": "every-deny-has-a-reason",
+      "step": 0,
+      "path": "/decision_id",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "every-deny-has-a-reason",
+      "step": 0,
+      "path": "/projection_position",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "every-deny-has-a-reason",
+      "step": 0,
+      "path": "/basis",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django records the basis (rule:<action>) but doesn't return it."
+    },
+    {
+      "subject": "django",
+      "case": "every-deny-has-a-reason",
+      "step": 0,
+      "path": "/policy",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django did not cite."
+    },
+    {
+      "subject": "django",
+      "case": "every-deny-has-a-reason",
+      "step": 1,
+      "path": "/decision_id",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "every-deny-has-a-reason",
+      "step": 1,
+      "path": "/projection_position",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "every-deny-has-a-reason",
+      "step": 1,
+      "path": "/basis",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django records the basis (rule:<action>) but doesn't return it."
+    },
+    {
+      "subject": "django",
+      "case": "every-deny-has-a-reason",
+      "step": 2,
+      "path": "/decision_id",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "every-deny-has-a-reason",
+      "step": 2,
+      "path": "/projection_position",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "every-deny-has-a-reason",
+      "step": 2,
+      "path": "/basis",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django records the basis (rule:<action>) but doesn't return it."
+    },
+    {
+      "subject": "django",
+      "case": "every-deny-has-a-reason",
+      "step": 3,
+      "path": "/decision_id",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "every-deny-has-a-reason",
+      "step": 3,
+      "path": "/projection_position",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "every-deny-has-a-reason",
+      "step": 3,
+      "path": "/basis",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django records the basis (rule:<action>) but doesn't return it."
+    },
+    {
+      "subject": "django",
+      "case": "unknown-action-is-denied",
+      "step": 0,
+      "path": "/decision_id",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "unknown-action-is-denied",
+      "step": 0,
+      "path": "/projection_position",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "unknown-action-is-denied",
+      "step": 0,
+      "path": "/basis",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django records the basis (rule:<action>) but doesn't return it."
+    },
+    {
+      "subject": "django",
+      "case": "unknown-and-retired-applications-are-denied",
+      "step": 0,
+      "path": "/decision_id",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "unknown-and-retired-applications-are-denied",
+      "step": 0,
+      "path": "/projection_position",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "unknown-and-retired-applications-are-denied",
+      "step": 0,
+      "path": "/basis",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django records the basis (rule:<action>) but doesn't return it."
+    },
+    {
+      "subject": "django",
+      "case": "unknown-and-retired-applications-are-denied",
+      "step": 1,
+      "path": "/decision_id",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "unknown-and-retired-applications-are-denied",
+      "step": 1,
+      "path": "/projection_position",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "unknown-and-retired-applications-are-denied",
+      "step": 1,
+      "path": "/basis",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django records the basis (rule:<action>) but doesn't return it."
+    },
+    {
+      "subject": "django",
+      "case": "amended-rule-applies-to-the-next-decision",
+      "step": 1,
+      "path": "/decision_id",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "amended-rule-applies-to-the-next-decision",
+      "step": 1,
+      "path": "/projection_position",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "amended-rule-applies-to-the-next-decision",
+      "step": 1,
+      "path": "/basis",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django records the basis (rule:<action>) but doesn't return it."
+    },
+    {
+      "subject": "django",
+      "case": "amended-rule-applies-to-the-next-decision",
+      "step": 1,
+      "path": "/policy",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django did not cite."
+    },
+    {
+      "subject": "django",
+      "case": "missing-rule-fails-closed",
+      "step": 0,
+      "path": "/decision_id",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "missing-rule-fails-closed",
+      "step": 0,
+      "path": "/projection_position",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "missing-rule-fails-closed",
+      "step": 0,
+      "path": "/basis",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django records the basis (rule:<action>) but doesn't return it."
+    },
+    {
+      "subject": "django",
+      "case": "deny-policy-without-a-reason-is-rejected",
+      "step": 1,
+      "path": "/decision_id",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "deny-policy-without-a-reason-is-rejected",
+      "step": 1,
+      "path": "/projection_position",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "deny-policy-without-a-reason-is-rejected",
+      "step": 1,
+      "path": "/basis",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django records the basis (rule:<action>) but doesn't return it."
+    },
+    {
+      "subject": "django",
+      "case": "deny-policy-without-a-reason-is-rejected",
+      "step": 1,
+      "path": "/policy",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django did not cite."
+    },
+    {
+      "subject": "django",
+      "case": "repeated-decision-id-returns-the-stored-answer",
+      "step": 0,
+      "path": "/decision_id",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "repeated-decision-id-returns-the-stored-answer",
+      "step": 0,
+      "path": "/projection_position",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "repeated-decision-id-returns-the-stored-answer",
+      "step": 0,
+      "path": "/basis",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django records the basis (rule:<action>) but doesn't return it."
+    },
+    {
+      "subject": "django",
+      "case": "repeated-decision-id-returns-the-stored-answer",
+      "step": 0,
+      "path": "/policy",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django did not cite."
+    },
+    {
+      "subject": "django",
+      "case": "repeated-decision-id-returns-the-stored-answer",
+      "step": 3,
+      "path": "/decision_id",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "repeated-decision-id-returns-the-stored-answer",
+      "step": 3,
+      "path": "/projection_position",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "repeated-decision-id-returns-the-stored-answer",
+      "step": 3,
+      "path": "/basis",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django records the basis (rule:<action>) but doesn't return it."
+    },
+    {
+      "subject": "django",
+      "case": "repeated-decision-id-returns-the-stored-answer",
+      "step": 3,
+      "path": "/policy",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django did not cite."
+    }
+  ],
+  "cases": [
+    {
+      "id": "each-action-is-decided-by-the-policy",
+      "description": "Each of paseo-core's approval actions is answered by its projected rule. A deny carries its reason.",
+      "tags": [
+        "django:GuideChecksTests.test_each_action_is_decided_by_the_policy"
+      ],
+      "given": {
+        "events": [
+          {
+            "streamId": "policy:paseo-core.agent.retire",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.agent.retire",
+              "binding": "paseo-core",
+              "action": "agent.retire",
+              "decision": "allow",
+              "acceptedBy": "fixture"
+            }
+          },
+          {
+            "streamId": "policy:paseo-core.workspace.delete",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.workspace.delete",
+              "binding": "paseo-core",
+              "action": "workspace.delete",
+              "decision": "allow",
+              "acceptedBy": "fixture"
+            }
+          },
+          {
+            "streamId": "policy:paseo-core.application.teardown",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.application.teardown",
+              "binding": "paseo-core",
+              "action": "application.teardown",
+              "decision": "deny",
+              "acceptedBy": "fixture",
+              "reason": "Contact roberto@lassembly.com to tear down an application."
+            }
+          }
+        ],
+        "applications": [
+          {
+            "application_id": "app-registered",
+            "state": "active"
+          },
+          {
+            "application_id": "removed-app",
+            "state": "retired"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-0",
+            "application_id": "app-registered",
+            "action": "agent.retire",
+            "resource": {
+              "kind": "agent",
+              "workspace_id": "ws-a",
+              "agent_id": "agent-1"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "decision_id": "decision-0",
+              "decision": "allow",
+              "basis": "rule",
+              "policy": {
+                "stream_id": "policy:paseo-core.agent.retire",
+                "stream_version": 1
+              },
+              "projection_position": {
+                "$any": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-1",
+            "application_id": "app-registered",
+            "action": "workspace.delete",
+            "resource": {
+              "kind": "workspace",
+              "workspace_id": "ws-a"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "decision_id": "decision-1",
+              "decision": "allow",
+              "basis": "rule",
+              "policy": {
+                "stream_id": "policy:paseo-core.workspace.delete",
+                "stream_version": 1
+              },
+              "projection_position": {
+                "$any": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-2",
+            "application_id": "app-registered",
+            "action": "application.teardown",
+            "resource": {
+              "kind": "application"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "decision_id": "decision-2",
+              "decision": "deny",
+              "basis": "rule",
+              "policy": {
+                "stream_id": "policy:paseo-core.application.teardown",
+                "stream_version": 1
+              },
+              "reason": "Contact roberto@lassembly.com to tear down an application.",
+              "projection_position": {
+                "$any": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-0",
+            "application_id": "app-registered",
+            "action": "agent.retire",
+            "resource": {
+              "kind": "agent",
+              "workspace_id": "ws-a",
+              "agent_id": "agent-1"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "sameAs": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "every-deny-has-a-reason",
+      "description": "Every deny path, whether by rule, unknown action, unknown application or retired application, carries a reason.",
+      "tags": [
+        "django:GuideChecksTests.test_every_deny_has_a_reason"
+      ],
+      "given": {
+        "events": [
+          {
+            "streamId": "policy:paseo-core.agent.retire",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.agent.retire",
+              "binding": "paseo-core",
+              "action": "agent.retire",
+              "decision": "allow",
+              "acceptedBy": "fixture"
+            }
+          },
+          {
+            "streamId": "policy:paseo-core.workspace.delete",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.workspace.delete",
+              "binding": "paseo-core",
+              "action": "workspace.delete",
+              "decision": "allow",
+              "acceptedBy": "fixture"
+            }
+          },
+          {
+            "streamId": "policy:paseo-core.application.teardown",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.application.teardown",
+              "binding": "paseo-core",
+              "action": "application.teardown",
+              "decision": "deny",
+              "acceptedBy": "fixture",
+              "reason": "Contact roberto@lassembly.com to tear down an application."
+            }
+          }
+        ],
+        "applications": [
+          {
+            "application_id": "app-registered",
+            "state": "active"
+          },
+          {
+            "application_id": "removed-app",
+            "state": "retired"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-1",
+            "application_id": "app-registered",
+            "action": "application.teardown",
+            "resource": {
+              "kind": "application"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "decision_id": "decision-1",
+              "decision": "deny",
+              "basis": "rule",
+              "policy": {
+                "stream_id": "policy:paseo-core.application.teardown",
+                "stream_version": 1
+              },
+              "reason": "Contact roberto@lassembly.com to tear down an application.",
+              "projection_position": {
+                "$any": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-2",
+            "application_id": "app-registered",
+            "action": "pod.nuke",
+            "resource": {
+              "kind": "unknown"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "decision_id": "decision-2",
+              "decision": "deny",
+              "basis": "unknown-action",
+              "reason": "Unknown action 'pod.nuke'. The control plane only approves application.teardown, agent.retire, and workspace.delete.",
+              "projection_position": {
+                "$any": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-3",
+            "application_id": "never-registered",
+            "action": "agent.retire",
+            "resource": {
+              "kind": "agent",
+              "workspace_id": "ws-a",
+              "agent_id": "agent-1"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "decision_id": "decision-3",
+              "decision": "deny",
+              "basis": "unknown-application",
+              "reason": "Application is not registered with the control plane.",
+              "projection_position": {
+                "$any": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-4",
+            "application_id": "removed-app",
+            "action": "agent.retire",
+            "resource": {
+              "kind": "agent",
+              "workspace_id": "ws-a",
+              "agent_id": "agent-1"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "decision_id": "decision-4",
+              "decision": "deny",
+              "basis": "unknown-application",
+              "reason": "Application is not registered with the control plane.",
+              "projection_position": {
+                "$any": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown-action-is-denied",
+      "description": "An action outside the approval set is denied with basis unknown-action.",
+      "tags": [
+        "django:PolicyTests.test_unknown_action_is_denied_with_a_reason"
+      ],
+      "given": {
+        "events": [
+          {
+            "streamId": "policy:paseo-core.agent.retire",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.agent.retire",
+              "binding": "paseo-core",
+              "action": "agent.retire",
+              "decision": "allow",
+              "acceptedBy": "fixture"
+            }
+          },
+          {
+            "streamId": "policy:paseo-core.workspace.delete",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.workspace.delete",
+              "binding": "paseo-core",
+              "action": "workspace.delete",
+              "decision": "allow",
+              "acceptedBy": "fixture"
+            }
+          },
+          {
+            "streamId": "policy:paseo-core.application.teardown",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.application.teardown",
+              "binding": "paseo-core",
+              "action": "application.teardown",
+              "decision": "deny",
+              "acceptedBy": "fixture",
+              "reason": "Contact roberto@lassembly.com to tear down an application."
+            }
+          }
+        ],
+        "applications": [
+          {
+            "application_id": "app-registered",
+            "state": "active"
+          },
+          {
+            "application_id": "removed-app",
+            "state": "retired"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-1",
+            "application_id": "app-registered",
+            "action": "pod.nuke",
+            "resource": {
+              "kind": "unknown"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "decision_id": "decision-1",
+              "decision": "deny",
+              "basis": "unknown-action",
+              "reason": "Unknown action 'pod.nuke'. The control plane only approves application.teardown, agent.retire, and workspace.delete.",
+              "projection_position": {
+                "$any": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown-and-retired-applications-are-denied",
+      "description": "An application governance doesn't know, or knows as retired (Django: removed), is denied.",
+      "tags": [
+        "django:PolicyTests.test_unknown_and_removed_applications_are_denied"
+      ],
+      "given": {
+        "events": [
+          {
+            "streamId": "policy:paseo-core.agent.retire",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.agent.retire",
+              "binding": "paseo-core",
+              "action": "agent.retire",
+              "decision": "allow",
+              "acceptedBy": "fixture"
+            }
+          },
+          {
+            "streamId": "policy:paseo-core.workspace.delete",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.workspace.delete",
+              "binding": "paseo-core",
+              "action": "workspace.delete",
+              "decision": "allow",
+              "acceptedBy": "fixture"
+            }
+          },
+          {
+            "streamId": "policy:paseo-core.application.teardown",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.application.teardown",
+              "binding": "paseo-core",
+              "action": "application.teardown",
+              "decision": "deny",
+              "acceptedBy": "fixture",
+              "reason": "Contact roberto@lassembly.com to tear down an application."
+            }
+          }
+        ],
+        "applications": [
+          {
+            "application_id": "app-registered",
+            "state": "active"
+          },
+          {
+            "application_id": "removed-app",
+            "state": "retired"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-0",
+            "application_id": "never-registered",
+            "action": "agent.retire",
+            "resource": {
+              "kind": "agent",
+              "workspace_id": "ws-a",
+              "agent_id": "agent-1"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "decision_id": "decision-0",
+              "decision": "deny",
+              "basis": "unknown-application",
+              "reason": "Application is not registered with the control plane.",
+              "projection_position": {
+                "$any": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-1",
+            "application_id": "removed-app",
+            "action": "agent.retire",
+            "resource": {
+              "kind": "agent",
+              "workspace_id": "ws-a",
+              "agent_id": "agent-1"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "decision_id": "decision-1",
+              "decision": "deny",
+              "basis": "unknown-application",
+              "reason": "Application is not registered with the control plane.",
+              "projection_position": {
+                "$any": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "amended-rule-applies-to-the-next-decision",
+      "description": "Accepting a new policy version changes the answer for the next decision and cites the new version.",
+      "tags": [
+        "django:PolicyTests.test_edited_rule_applies_to_the_next_decision"
+      ],
+      "given": {
+        "events": [
+          {
+            "streamId": "policy:paseo-core.agent.retire",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.agent.retire",
+              "binding": "paseo-core",
+              "action": "agent.retire",
+              "decision": "allow",
+              "acceptedBy": "fixture"
+            }
+          },
+          {
+            "streamId": "policy:paseo-core.workspace.delete",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.workspace.delete",
+              "binding": "paseo-core",
+              "action": "workspace.delete",
+              "decision": "allow",
+              "acceptedBy": "fixture"
+            }
+          },
+          {
+            "streamId": "policy:paseo-core.application.teardown",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.application.teardown",
+              "binding": "paseo-core",
+              "action": "application.teardown",
+              "decision": "deny",
+              "acceptedBy": "fixture",
+              "reason": "Contact roberto@lassembly.com to tear down an application."
+            }
+          }
+        ],
+        "applications": [
+          {
+            "application_id": "app-registered",
+            "state": "active"
+          },
+          {
+            "application_id": "removed-app",
+            "state": "retired"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "call": "accept-policy",
+          "input": {
+            "policy_id": "paseo-core.application.teardown",
+            "binding": "paseo-core",
+            "action": "application.teardown",
+            "decision": "allow",
+            "accepted_by": "fixture"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "accepted": true,
+              "stream_id": "policy:paseo-core.application.teardown",
+              "stream_version": 2
+            }
+          }
+        },
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-1",
+            "application_id": "app-registered",
+            "action": "application.teardown",
+            "resource": {
+              "kind": "application"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "decision_id": "decision-1",
+              "decision": "allow",
+              "basis": "rule",
+              "policy": {
+                "stream_id": "policy:paseo-core.application.teardown",
+                "stream_version": 2
+              },
+              "projection_position": {
+                "$any": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "missing-rule-fails-closed",
+      "description": "With no accepted policy for an action, the decision is denied with basis no-rule.",
+      "tags": [
+        "django:PolicyTests.test_deleted_rule_fails_closed"
+      ],
+      "given": {
+        "events": [
+          {
+            "streamId": "policy:paseo-core.workspace.delete",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.workspace.delete",
+              "binding": "paseo-core",
+              "action": "workspace.delete",
+              "decision": "allow",
+              "acceptedBy": "fixture"
+            }
+          },
+          {
+            "streamId": "policy:paseo-core.application.teardown",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.application.teardown",
+              "binding": "paseo-core",
+              "action": "application.teardown",
+              "decision": "deny",
+              "acceptedBy": "fixture",
+              "reason": "Contact roberto@lassembly.com to tear down an application."
+            }
+          }
+        ],
+        "applications": [
+          {
+            "application_id": "app-registered",
+            "state": "active"
+          },
+          {
+            "application_id": "removed-app",
+            "state": "retired"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-1",
+            "application_id": "app-registered",
+            "action": "agent.retire",
+            "resource": {
+              "kind": "agent",
+              "workspace_id": "ws-a",
+              "agent_id": "agent-1"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "decision_id": "decision-1",
+              "decision": "deny",
+              "basis": "no-rule",
+              "reason": "The control plane has no approval rule for this action.",
+              "projection_position": {
+                "$any": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "deny-policy-without-a-reason-is-rejected",
+      "description": "A deny policy with a blank reason can't be accepted, so no reasonless deny can ever be projected.",
+      "tags": [
+        "django:PolicyTests.test_deny_rule_without_a_reason_still_sends_one"
+      ],
+      "given": {
+        "events": [
+          {
+            "streamId": "policy:paseo-core.agent.retire",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.agent.retire",
+              "binding": "paseo-core",
+              "action": "agent.retire",
+              "decision": "allow",
+              "acceptedBy": "fixture"
+            }
+          },
+          {
+            "streamId": "policy:paseo-core.workspace.delete",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.workspace.delete",
+              "binding": "paseo-core",
+              "action": "workspace.delete",
+              "decision": "allow",
+              "acceptedBy": "fixture"
+            }
+          },
+          {
+            "streamId": "policy:paseo-core.application.teardown",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.application.teardown",
+              "binding": "paseo-core",
+              "action": "application.teardown",
+              "decision": "deny",
+              "acceptedBy": "fixture",
+              "reason": "Contact roberto@lassembly.com to tear down an application."
+            }
+          }
+        ],
+        "applications": [
+          {
+            "application_id": "app-registered",
+            "state": "active"
+          },
+          {
+            "application_id": "removed-app",
+            "state": "retired"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "call": "accept-policy",
+          "input": {
+            "policy_id": "paseo-core.agent.retire",
+            "binding": "paseo-core",
+            "action": "agent.retire",
+            "decision": "deny",
+            "accepted_by": "fixture",
+            "reason": " "
+          },
+          "expect": {
+            "outcome": "invalid",
+            "body": {
+              "accepted": false,
+              "findings": [
+                {
+                  "code": "policy.reason_required",
+                  "severity": "error",
+                  "path": "command.reason",
+                  "message": "A deny decision requires a reason."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-1",
+            "application_id": "app-registered",
+            "action": "agent.retire",
+            "resource": {
+              "kind": "agent",
+              "workspace_id": "ws-a",
+              "agent_id": "agent-1"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "decision_id": "decision-1",
+              "decision": "allow",
+              "basis": "rule",
+              "policy": {
+                "stream_id": "policy:paseo-core.agent.retire",
+                "stream_version": 1
+              },
+              "projection_position": {
+                "$any": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "repeated-decision-id-returns-the-stored-answer",
+      "description": "A repeated decision_id gets the original answer and citation, even after the policy changes.",
+      "tags": [
+        "django:RecordTests.test_repeated_decision_id_returns_the_stored_answer"
+      ],
+      "given": {
+        "events": [
+          {
+            "streamId": "policy:paseo-core.agent.retire",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.agent.retire",
+              "binding": "paseo-core",
+              "action": "agent.retire",
+              "decision": "allow",
+              "acceptedBy": "fixture"
+            }
+          },
+          {
+            "streamId": "policy:paseo-core.workspace.delete",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.workspace.delete",
+              "binding": "paseo-core",
+              "action": "workspace.delete",
+              "decision": "allow",
+              "acceptedBy": "fixture"
+            }
+          },
+          {
+            "streamId": "policy:paseo-core.application.teardown",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.application.teardown",
+              "binding": "paseo-core",
+              "action": "application.teardown",
+              "decision": "deny",
+              "acceptedBy": "fixture",
+              "reason": "Contact roberto@lassembly.com to tear down an application."
+            }
+          }
+        ],
+        "applications": [
+          {
+            "application_id": "app-registered",
+            "state": "active"
+          },
+          {
+            "application_id": "removed-app",
+            "state": "retired"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-1",
+            "application_id": "app-registered",
+            "action": "agent.retire",
+            "resource": {
+              "kind": "agent",
+              "workspace_id": "ws-a",
+              "agent_id": "agent-1"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "decision_id": "decision-1",
+              "decision": "allow",
+              "basis": "rule",
+              "policy": {
+                "stream_id": "policy:paseo-core.agent.retire",
+                "stream_version": 1
+              },
+              "projection_position": {
+                "$any": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "call": "accept-policy",
+          "input": {
+            "policy_id": "paseo-core.agent.retire",
+            "binding": "paseo-core",
+            "action": "agent.retire",
+            "decision": "deny",
+            "accepted_by": "fixture",
+            "reason": "No."
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "accepted": true,
+              "stream_id": "policy:paseo-core.agent.retire",
+              "stream_version": 2
+            }
+          }
+        },
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-1",
+            "application_id": "app-registered",
+            "action": "agent.retire",
+            "resource": {
+              "kind": "agent",
+              "workspace_id": "ws-a",
+              "agent_id": "agent-1"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "sameAs": 0
+          }
+        },
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-2",
+            "application_id": "app-registered",
+            "action": "agent.retire",
+            "resource": {
+              "kind": "agent",
+              "workspace_id": "ws-a",
+              "agent_id": "agent-1"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "decision_id": "decision-2",
+              "decision": "deny",
+              "basis": "rule",
+              "policy": {
+                "stream_id": "policy:paseo-core.agent.retire",
+                "stream_version": 2
+              },
+              "reason": "No.",
+              "projection_position": {
+                "$any": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "malformed-request-is-invalid",
+      "description": "A body that isn't JSON, or has an empty decision_id, is invalid and records nothing.",
+      "tags": [
+        "django:EndpointTests.test_malformed_request_returns_400"
+      ],
+      "given": {
+        "events": [
+          {
+            "streamId": "policy:paseo-core.agent.retire",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.agent.retire",
+              "binding": "paseo-core",
+              "action": "agent.retire",
+              "decision": "allow",
+              "acceptedBy": "fixture"
+            }
+          },
+          {
+            "streamId": "policy:paseo-core.workspace.delete",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.workspace.delete",
+              "binding": "paseo-core",
+              "action": "workspace.delete",
+              "decision": "allow",
+              "acceptedBy": "fixture"
+            }
+          },
+          {
+            "streamId": "policy:paseo-core.application.teardown",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.application.teardown",
+              "binding": "paseo-core",
+              "action": "application.teardown",
+              "decision": "deny",
+              "acceptedBy": "fixture",
+              "reason": "Contact roberto@lassembly.com to tear down an application."
+            }
+          }
+        ],
+        "applications": [
+          {
+            "application_id": "app-registered",
+            "state": "active"
+          },
+          {
+            "application_id": "removed-app",
+            "state": "retired"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "",
+            "application_id": "app-registered",
+            "action": "agent.retire",
+            "resource": {
+              "kind": "agent",
+              "workspace_id": "ws-a",
+              "agent_id": "agent-1"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "invalid"
+          }
+        }
+      ]
+    }
+  ]
+}

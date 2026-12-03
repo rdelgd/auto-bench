@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import builtins
+import importlib
 import io
 import json
 import os
@@ -176,6 +177,59 @@ def test_version_2_findings_project_with_io_unavailable(io_unavailable: None) ->
     assert projection["runs"][0]["status"] == "current"
 
 
+_NO_PROCESSES = pytest.mark.skipif(sys.platform == "emscripten", reason="Emscripten cannot start a child interpreter; the in-process variant runs instead")
+
+
+def _is_lasm_core(name: str) -> bool:
+    return name == "lasm_core" or name.startswith("lasm_core.")
+
+
+def _import_afresh(module: str) -> tuple[set[str], set[str]]:
+    """Re-import ``module`` in this process; return the top-level names its import statements requested, and the lasm_core modules loaded.
+
+    Recording import statements, not new ``sys.modules`` entries, catches a third-party import
+    even when the test runner has already loaded that module. The original modules are restored
+    afterwards so other tests keep their references.
+    """
+    saved = {name: loaded for name, loaded in sys.modules.items() if _is_lasm_core(name)}
+    for name in saved:
+        del sys.modules[name]
+    requested: set[str] = set()
+    real_import = builtins.__import__
+
+    def recording(name: str, globals: Any = None, locals: Any = None, fromlist: Any = (), level: int = 0) -> Any:
+        if level == 0:
+            requested.add(name.split(".")[0])
+        return real_import(name, globals, locals, fromlist, level)
+
+    builtins.__import__ = recording
+    try:
+        importlib.import_module(module)
+        loaded = {name for name in sys.modules if _is_lasm_core(name)}
+    finally:
+        builtins.__import__ = real_import
+        for name in [name for name in sys.modules if _is_lasm_core(name)]:
+            del sys.modules[name]
+        sys.modules.update(saved)
+    return requested, loaded
+
+
+def _third_party(requested: set[str]) -> list[str]:
+    return sorted(name for name in requested if name not in sys.stdlib_module_names and name != "lasm_core")
+
+
+def test_root_import_requests_only_the_standard_library_in_process() -> None:
+    requested, loaded = _import_afresh("lasm_core")
+    assert "lasm_core.fixtures" not in loaded
+    assert _third_party(requested) == []
+
+
+def test_fixture_import_requests_only_the_standard_library_in_process() -> None:
+    requested, loaded = _import_afresh("lasm_core.fixtures")
+    assert "lasm_core.fixtures" in loaded
+    assert _third_party(requested) == []
+
+
 def _run_python(code: str) -> dict[str, Any]:
     completed = subprocess.run(
         [sys.executable, "-I", "-c", code],
@@ -188,6 +242,7 @@ def _run_python(code: str) -> dict[str, Any]:
     return result
 
 
+@_NO_PROCESSES
 def test_root_import_loads_only_the_standard_library_and_not_fixtures() -> None:
     result = _run_python(
         "import json, sys\n"
@@ -203,6 +258,7 @@ def test_root_import_loads_only_the_standard_library_and_not_fixtures() -> None:
     assert result == {"fixtures": False, "third_party": []}
 
 
+@_NO_PROCESSES
 def test_fixture_import_is_separate_and_self_contained() -> None:
     result = _run_python(
         "import json, sys\n"
@@ -213,3 +269,33 @@ def test_fixture_import_is_separate_and_self_contained() -> None:
         "  'third_party': [m for m in loaded if m.split('.')[0] not in sys.stdlib_module_names and not m.startswith('lasm_core')]}))\n"
     )
     assert result == {"conformant": True, "third_party": []}
+
+
+def test_conformance_fixture_driver_runs_with_io_unavailable(io_unavailable: None) -> None:
+    from lasm_core import conformance_fixtures as cf
+
+    case = {
+        "id": "replay",
+        "description": "A decision and its replay.",
+        "steps": [
+            {"call": "decide", "input": {"decision_id": "d-1"}, "expect": {"outcome": "ok", "body": {"decision": "allow", "at": {"$any": "timestamp"}}}},
+            {"call": "decide", "input": {"decision_id": "d-1"}, "expect": {"outcome": "ok", "sameAs": 0}},
+        ],
+    }
+    document = {"format": cf.FIXTURE_FORMAT, "formatVersion": 1, "suite": "governance-decision", "source": {"project": "auto-bench"}, "cases": [case]}
+    assert cf.validate_fixture_file(document)["valid"]
+    driver = cf.drive_case(case, "in-process")
+    next(driver)
+    driver.send({"outcome": "ok", "body": {"decision": "allow", "at": "2026-12-03T10:00:00Z"}})
+    with pytest.raises(StopIteration) as stop:
+        driver.send({"outcome": "ok", "body": {"decision": "allow", "at": "2026-12-03T10:00:00Z"}})
+    assert stop.value.value["result"] == "pass"
+    schedule = {"id": "s", "description": "", "schedule": {"writers": [{"stream": "test:a", "eventType": "probe", "batches": 2}], "seeds": [1], "invariants": ["per-stream-gapless"]}}
+    plan = cf.schedule_plan(schedule, 1)
+    observed: cf.ScheduleObservations = {
+        "appends": [{"lane": "writer-0", "call": 0, "outcome": "ok"}, {"lane": "writer-0", "call": 1, "outcome": "ok"}],
+        "readerStart": 0,
+        "polls": [],
+        "streams": {"test:a.seed-1": [1, 2]},
+    }
+    assert cf.judge_schedule(schedule, plan, observed, "in-process")["result"] == "pass"

@@ -58,6 +58,8 @@ Lasm runtime evaluations and Auto Bench evaluation remain distinct. Runtime eval
 - versioned JSON interchange documents and JSON Schemas for assemblies, cases, traces, and results.
 - world-ledger governance semantics: `policy.accepted`, `decision.made`, and `application.removed` event data with per-event-type JSON Schemas, the `decide_policy` aggregate, and the `project_decision_rules` projection.
 - evidence and verdict events for weight-patch experiments: `evidence.recorded`, `verdict.recorded`, `verdict.invalidated`, and `invalidation.retracted`, with the `project_verdicts` projection of each cell's current verdict; version 2 carries findings measured through hosted adapters, one verdict per claim.
+- policy editions and request decisions: `policy.accepted` and `decision.made` version 2, the `decide_policy_edition` aggregate, the `project_policy_editions` projection, and `decide_request`, the governance decider that the hosted governance application calls (jurisdiction-scoped editions chosen by world tick, staleness against the requester's citation, and fail-closed answers in the frozen control plane's order);
+- conformance fixture files (`lasm-conformance-fixtures` version 1, in `lasm_core.conformance_fixtures`): a schema, a validator, a pure step driver with matchers, and seeded concurrency schedules judged by invariants, so the same fixtures run against an in-process subject and a hosted service.
 
 The package accepts materialized values and returns materialized results. It has no runtime dependencies and does not perform filesystem, network, database, environment, process, clock, persistence, runtime orchestration, or live MCP operations.
 
@@ -72,7 +74,7 @@ The package accepts materialized values and returns materialized results. It has
 
 ## Development
 
-Requires Python 3.11 or later and [uv](https://docs.astral.sh/uv/). Node.js is not required.
+Requires Python 3.11 or later and [uv](https://docs.astral.sh/uv/). Node.js is needed only for the optional Pyodide check.
 
 ```sh
 uv sync                                        # create the environment with development tools
@@ -81,6 +83,26 @@ uv run mypy                                    # strict static typing
 uv run python scripts/write_schemas.py --check # verify the checked-in JSON Schemas are current
 uv build                                       # build the wheel and source distribution into dist/
 ```
+
+Releases must also pass under Pyodide, which Cloudflare Python Workers run. The check installs the built wheel into each pinned Pyodide version and runs the full suite there (the first run downloads Pyodide, pytest, and jsonschema):
+
+```sh
+uv build --wheel
+node scripts/pyodide_check.mjs dist/lasm_core-<version>-py3-none-any.whl   # or --pyodide <version> for one version
+```
+
+### Conformance runner
+
+`runner/` is a separate distribution, `auto-bench-runner`, in the same uv workspace. It does the I/O that `lasm-core` never does: it drives `lasm-conformance-fixtures` files against hosted stack applications over HTTP, and `lasm_core.conformance_fixtures` judges the results. Auto Bench hosts the suites in `fixtures/`. `ledger-storage.json` qualifies a rastro ledger before it may take writes.
+
+```sh
+uv sync --all-packages
+(cd runner && uv run --package auto-bench-runner pytest -o pythonpath=tests)   # adapter tests against an in-memory rastro, correct and faulty
+uv run --package auto-bench-runner auto-bench-run --fixtures fixtures/ledger-storage.json \
+    --endpoint <ledger instance URL> --credentials <path outside the repo>
+```
+
+The credentials file maps the suite's principals (`default`, `writer-b`, `witness`, `reader`) to bearer credentials for a fresh sandbox ledger instance.
 
 The package exposes the core API and the automotive reference fixtures separately:
 
@@ -94,7 +116,7 @@ print(evaluation["conformant"])
 
 Records are plain dictionaries with the same camelCase keys as the JSON contract. Other languages exchange version 1 documents (`{"schemaVersion": 1, "kind": ..., "value": ...}`) through an adapter; `decode_document` and `encode_document` validate them without I/O.
 
-Ledger adapters pin a release tag as a git dependency, for example `lasm-core @ git+ssh://git@github.com/rdelgd/auto-bench.git@v0.6.0`.
+Ledger adapters pin a release tag as a git dependency, for example `lasm-core @ git+ssh://git@github.com/rdelgd/auto-bench.git@v0.7.0`.
 
 `lasm-core` replaced the private npm package `@lasm/core` without a compatibility wrapper. See the [migration guide](docs/migrating-from-npm.md) and the [API inventory](docs/api-inventory.md). The TypeScript implementation is retained in version control history, and its recorded outputs remain the [regression corpus](tests/corpus/PROVENANCE.md).
 

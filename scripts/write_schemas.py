@@ -1,4 +1,4 @@
-"""Render the JSON Schema files from ``lasm_core._schema_v1`` and ``lasm_core._schema_ledger``.
+"""Render the JSON Schema files from ``lasm_core._schema_v1``, ``lasm_core._schema_ledger`` and ``lasm_core._schema_fixtures``.
 
     uv run python scripts/write_schemas.py          # rewrite the checked-in files
     uv run python scripts/write_schemas.py --check  # fail if they are out of date
@@ -10,10 +10,10 @@ import json
 import sys
 from pathlib import Path
 
-from lasm_core import _schema_ledger, _schema_v1
+from lasm_core import _schema_fixtures, _schema_ledger, _schema_v1
 
 SCHEMA_ROOT = Path(__file__).resolve().parents[1] / "src" / "lasm_core" / "schemas"
-SCHEMA_SETS = {"v1": _schema_v1.schema_files, "ledger": _schema_ledger.schema_files}
+SCHEMA_SETS = {"v1": _schema_v1.schema_files, "ledger": _schema_ledger.schema_files, "fixtures": _schema_fixtures.schema_files}
 
 
 def render(schema: object) -> str:

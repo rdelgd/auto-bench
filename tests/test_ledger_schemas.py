@@ -92,7 +92,7 @@ def test_schema_versions_match_the_schema_set() -> None:
         "verdict.invalidated",
         "invalidation.retracted",
     }
-    two_versions = {"evidence.recorded", "verdict.recorded"}
+    two_versions = {"evidence.recorded", "verdict.recorded", "policy.accepted", "decision.made"}
     assert dict(LEDGER_EVENT_SCHEMA_VERSIONS) == {
         event_type: (1, 2) if event_type in two_versions else (1,) for event_type in LEDGER_EVENT_TYPES
     }
@@ -161,7 +161,7 @@ def test_non_finite_numbers_in_resource_are_rejected() -> None:
 
 @pytest.mark.parametrize(
     ("event_type", "version", "path"),
-    [("policy.proposed", 1, "type"), ("policy.accepted", 2, "schemaVersion"), ("decision.made", 0, "schemaVersion")],
+    [("policy.proposed", 1, "type"), ("policy.accepted", 3, "schemaVersion"), ("decision.made", 0, "schemaVersion")],
 )
 def test_unknown_type_or_version_is_unsupported(event_type: str, version: int, path: str) -> None:
     result = validate_ledger_event_data(event_type, version, POLICY_ACCEPTED)

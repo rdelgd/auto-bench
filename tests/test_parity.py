@@ -49,6 +49,9 @@ def test_corpus_covers_every_public_behavioral_export() -> None:
         "project_decision_rules",
         "validate_ledger_event_data",
         "project_verdicts",
+        "decide_policy_edition",
+        "decide_request",
+        "project_policy_editions",
     }
     assert public_callables - interchange - post_migration == {function.__name__ for function in FUNCTIONS.values()}
 

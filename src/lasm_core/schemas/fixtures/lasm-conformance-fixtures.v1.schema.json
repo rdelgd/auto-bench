@@ -1,0 +1,396 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:lasm-core:fixtures:lasm-conformance-fixtures:v1",
+  "title": "Lasm conformance fixture file, version 1",
+  "$defs": {
+    "Case": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "given": {
+          "$ref": "#/$defs/Given"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Step"
+          }
+        },
+        "schedule": {
+          "$ref": "#/$defs/Schedule"
+        }
+      },
+      "required": [
+        "id",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "Deviation": {
+      "type": "object",
+      "properties": {
+        "subject": {
+          "type": "string"
+        },
+        "case": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "value",
+            "case"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "observed": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "step": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "change": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "subject",
+        "case",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "Expectation": {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "enum": [
+            "ok",
+            "conflict",
+            "invalid",
+            "unauthorized",
+            "idempotency-mismatch",
+            "fail-closed",
+            "unavailable",
+            "unsupported"
+          ]
+        },
+        "body": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "sameAs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bodyMatch": {
+          "enum": [
+            "exact",
+            "subset"
+          ]
+        }
+      },
+      "required": [
+        "outcome"
+      ],
+      "additionalProperties": false
+    },
+    "FixtureFile": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "const": "lasm-conformance-fixtures"
+        },
+        "formatVersion": {
+          "const": 1
+        },
+        "suite": {
+          "enum": [
+            "governance-decision",
+            "governance-ledger",
+            "ledger-storage",
+            "episode"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/FixtureSource"
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Case"
+          }
+        },
+        "draftNotes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "deviations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Deviation"
+          }
+        }
+      },
+      "required": [
+        "format",
+        "formatVersion",
+        "suite",
+        "source",
+        "cases"
+      ],
+      "additionalProperties": false
+    },
+    "FixtureSource": {
+      "type": "object",
+      "properties": {
+        "project": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "project"
+      ],
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "Given": {
+      "type": "object",
+      "properties": {
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RecordedEvent"
+          }
+        },
+        "applications": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GivenApplication"
+          }
+        },
+        "subjectState": {
+          "enum": [
+            "ready",
+            "not-ready"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "GivenApplication": {
+      "type": "object",
+      "properties": {
+        "application_id": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "active",
+            "suspended",
+            "retired"
+          ]
+        }
+      },
+      "required": [
+        "application_id",
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "JsonNumber": {
+      "description": "A finite JSON number; integer-valued numbers must be within the JavaScript safe-integer range.",
+      "type": "number",
+      "if": {
+        "type": "integer"
+      },
+      "then": {
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+      }
+    },
+    "JsonValue": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/JsonNumber"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/JsonValue"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          }
+        }
+      ]
+    },
+    "RecordedEvent": {
+      "type": "object",
+      "properties": {
+        "streamId": {
+          "type": "string"
+        },
+        "streamVersion": {
+          "$ref": "#/$defs/SafeInteger"
+        },
+        "type": {
+          "type": "string"
+        },
+        "schemaVersion": {
+          "$ref": "#/$defs/SafeInteger"
+        },
+        "data": {
+          "$ref": "#/$defs/JsonValue"
+        }
+      },
+      "required": [
+        "streamId",
+        "streamVersion",
+        "type",
+        "schemaVersion",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "SafeInteger": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "Schedule": {
+      "type": "object",
+      "properties": {
+        "writers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ScheduleWriter"
+          }
+        },
+        "seeds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SafeInteger"
+          }
+        },
+        "invariants": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "per-stream-gapless",
+              "no-global-skip",
+              "global-complete",
+              "idempotent-retry"
+            ]
+          }
+        },
+        "maxDelayMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pollLimit": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "writers",
+        "seeds",
+        "invariants"
+      ],
+      "additionalProperties": false
+    },
+    "ScheduleWriter": {
+      "type": "object",
+      "properties": {
+        "stream": {
+          "type": "string"
+        },
+        "eventType": {
+          "type": "string"
+        },
+        "batches": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "batchSize": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "principal": {
+          "type": "string"
+        },
+        "retryEvery": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "stream",
+        "eventType",
+        "batches"
+      ],
+      "additionalProperties": false
+    },
+    "Step": {
+      "type": "object",
+      "properties": {
+        "call": {
+          "type": "string"
+        },
+        "expect": {
+          "$ref": "#/$defs/Expectation"
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          }
+        },
+        "rawBody": {
+          "type": "string"
+        },
+        "credential": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "call",
+        "expect"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/$defs/FixtureFile"
+}

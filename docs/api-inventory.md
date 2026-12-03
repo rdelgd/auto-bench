@@ -242,6 +242,34 @@ Added by the `add-findings-evidence-v2` change (`0.6.0`). `evidence.recorded` an
 | `ProjectedRunVerdict` | `TypedDict` | A current version 2 verdict, with its adapter, source event, and measurement. |
 | `RunVerdict` | `TypedDict` | One (run, attempt, claim, pre-registration) group and its status. |
 
+### Policy Editions and Request Decisions
+
+Added by the `reconstitute-decide-request` change (`0.7.0`, D-012 and D-013) in `lasm_core.ledger`, re-exported from `lasm_core`.
+`policy.accepted` and `decision.made` gain version 2. Version 1, `decide_policy`, and `project_decision_rules` are unchanged; to them an edition is unsupported or ignored.
+
+| Python | Representation | Purpose |
+| --- | --- | --- |
+| `EDITION_BINDINGS` | `Mapping[str, tuple[str, ...]]` | Bindings whose policies are jurisdiction-scoped editions: `pinekin` with `permit.issue`. |
+| `TermOperator` | `Literal` | `eq`, `ne`, `lt`, `le`, `gt`, `ge`. |
+| `TermCondition` | `TypedDict` | One condition on a fact: `fact`, `op`, `value`. |
+| `PolicyTerms` | `TypedDict` | `allowWhen` (every condition must hold) and `denyReason`. |
+| `AcceptPolicyEdition` | `TypedDict` | The command to accept an edition of `<binding>.<action>.<jurisdiction>`. |
+| `PolicyEditionData` | `TypedDict` | `policy.accepted` version 2 data; the same fields as the command. |
+| `NewEditionEvent` | `TypedDict` | An edition event to append. |
+| `PolicyEditionResult` | `TypedDict` | `accepted`, the `events` to append, and rejection `findings`. |
+| `PolicyEditionRecord` | `TypedDict` | One projected edition, citing its event. |
+| `EditionPolicy` | `TypedDict` | One policy's edition history, in ledger order. |
+| `PolicyEditionProjection` | `TypedDict` | Projected `policies`, sorted by policy id, and `findings`. |
+| `ApplicationState` | `Literal` | `active`, `suspended`, `retired`, as Paseo delivers them (D-014). |
+| `ApplicationRecord` | `TypedDict` | An application governance knows: `applicationId` and `state`. |
+| `DecisionRequest` | `TypedDict` | A request to decide, with optional `citedPolicy` and `traceId`. |
+| `DecisionBasisV2` | `Literal` | `DecisionBasis` plus `missing-fact`. |
+| `DecisionMadeDataV2` | `TypedDict` | `decision.made` version 2 data: adds `citedPolicy` and `stale`. |
+| `DecisionEvent` | `TypedDict` | The `decision.made` event to record, version 1 for first-slice rules and version 2 otherwise. |
+| `decide_policy_edition` | function | The edition aggregate: supersedes exactly the current edition, numbered one past it, not effective earlier. |
+| `project_policy_editions` | function | Folds editions, in ledger order, into each policy's history. |
+| `decide_request` | function | Decides a request in the frozen Django order, from rules or the edition valid at the request's world tick. |
+
 ## Consumer Audit
 
 Recorded on 2026-09-22 before retiring the npm package:

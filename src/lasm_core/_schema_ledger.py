@@ -17,6 +17,9 @@ from ._schema_v1 import BOOLEAN, DEFINITIONS, DRAFT, STRING, STRINGS, _array, _e
 
 POLICY_DECISIONS = ("allow", "deny")
 DECISION_BASES = ("rule", "unknown-action", "unknown-application", "no-rule")
+# Version 2 decisions add a fail-closed basis for a request that lacks a fact an edition's terms read.
+DECISION_BASES_V2 = (*DECISION_BASES, "missing-fact")
+TERM_OPERATORS = ("eq", "ne", "lt", "le", "gt", "ge")
 VERDICT_VALUES = ("holds", "inconclusive", "fails", "cannot-tell")
 CANNOT_TELL_REASONS = (
     "no-probes",
@@ -116,6 +119,44 @@ LEDGER_DEFINITIONS: dict[str, JsonSchema] = {
             "traceId": STRING,
         },
     ),
+    "DecisionBasisV2": _enum(*DECISION_BASES_V2),
+    "TermCondition": _record({"fact": STRING, "op": _enum(*TERM_OPERATORS), "value": _ref("JsonValue")}),
+    "PolicyTerms": _record({"allowWhen": _array(_ref("TermCondition")), "denyReason": STRING}),
+    "PolicyEditionData": _record(
+        {
+            "policyId": STRING,
+            "binding": STRING,
+            "action": STRING,
+            "jurisdiction": STRING,
+            "authority": STRING,
+            "edition": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+            "validFrom": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+            "terms": _ref("PolicyTerms"),
+            "text": STRING,
+            "acceptedBy": STRING,
+        },
+        {"supersedes": {"type": "integer", "minimum": 1, "maximum": 9007199254740991}},
+    ),
+    "DecisionMadeDataV2": _record(
+        {
+            "decisionId": STRING,
+            "applicationId": STRING,
+            "action": STRING,
+            "resource": JSON_OBJECT,
+            "requestedBy": STRING,
+            "requestedAt": STRING,
+            "decision": _ref("PolicyDecision"),
+            "basis": _ref("DecisionBasisV2"),
+        },
+        {
+            "reason": STRING,
+            "policy": _ref("LedgerEventRef"),
+            "projectionPosition": _ref("SafeInteger"),
+            "traceId": STRING,
+            "citedPolicy": _ref("LedgerEventRef"),
+            "stale": BOOLEAN,
+        },
+    ),
     "ApplicationRemovedData": _record(
         {"applicationId": STRING, "removedAt": STRING, "registered": BOOLEAN},
         {"removedBy": STRING, "approval": _ref("RemovalApproval")},
@@ -208,6 +249,8 @@ EVENT_DATA_DEFINITIONS: dict[tuple[str, int], str] = {
     ("invalidation.retracted", 1): "InvalidationRetractedData",
     ("evidence.recorded", 2): "EvidenceRecordedDataV2",
     ("verdict.recorded", 2): "VerdictRecordedDataV2",
+    ("policy.accepted", 2): "PolicyEditionData",
+    ("decision.made", 2): "DecisionMadeDataV2",
 }
 
 

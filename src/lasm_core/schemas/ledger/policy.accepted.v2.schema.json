@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:lasm-core:ledger:policy.accepted:v2",
+  "title": "Lasm policy.accepted ledger event data, version 2",
+  "$defs": {
+    "JsonNumber": {
+      "description": "A finite JSON number; integer-valued numbers must be within the JavaScript safe-integer range.",
+      "type": "number",
+      "if": {
+        "type": "integer"
+      },
+      "then": {
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+      }
+    },
+    "JsonValue": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/JsonNumber"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/JsonValue"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          }
+        }
+      ]
+    },
+    "PolicyEditionData": {
+      "type": "object",
+      "properties": {
+        "policyId": {
+          "type": "string"
+        },
+        "binding": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "jurisdiction": {
+          "type": "string"
+        },
+        "authority": {
+          "type": "string"
+        },
+        "edition": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "validFrom": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "terms": {
+          "$ref": "#/$defs/PolicyTerms"
+        },
+        "text": {
+          "type": "string"
+        },
+        "acceptedBy": {
+          "type": "string"
+        },
+        "supersedes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "policyId",
+        "binding",
+        "action",
+        "jurisdiction",
+        "authority",
+        "edition",
+        "validFrom",
+        "terms",
+        "text",
+        "acceptedBy"
+      ],
+      "additionalProperties": false
+    },
+    "PolicyTerms": {
+      "type": "object",
+      "properties": {
+        "allowWhen": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TermCondition"
+          }
+        },
+        "denyReason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "allowWhen",
+        "denyReason"
+      ],
+      "additionalProperties": false
+    },
+    "TermCondition": {
+      "type": "object",
+      "properties": {
+        "fact": {
+          "type": "string"
+        },
+        "op": {
+          "enum": [
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge"
+          ]
+        },
+        "value": {
+          "$ref": "#/$defs/JsonValue"
+        }
+      },
+      "required": [
+        "fact",
+        "op",
+        "value"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/$defs/PolicyEditionData"
+}

@@ -1,0 +1,155 @@
+{
+  "format": "lasm-conformance-fixtures",
+  "formatVersion": 1,
+  "suite": "governance-decision",
+  "source": {
+    "project": "nuveris",
+    "module": "apps/control_plane/tests/test_decisions.py",
+    "test": "GuideChecksTests.test_each_action_is_decided_by_the_policy",
+    "revision": "ff18f2c"
+  },
+  "draftNotes": [
+    "Policy events were produced by lasm_core v0.4.0 decide_policy, not written by hand.",
+    "given.applications is a proposed field: under D-014, registration comes over Paseo's management channel, not the ledger.",
+    "Expected bodies are what the Django endpoint returns today. The governance actor adds citations; the matcher should treat body as a subset.",
+    "The final step replays decision-0 and expects the stored answer (sameAs: 0)."
+  ],
+  "cases": [
+    {
+      "id": "each-action-is-decided-by-the-policy",
+      "description": "Each of paseo-core's three approval actions is answered by its projected policy rule; a deny carries its reason.",
+      "given": {
+        "events": [
+          {
+            "streamId": "policy:paseo-core.agent.retire",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.agent.retire",
+              "binding": "paseo-core",
+              "action": "agent.retire",
+              "decision": "allow",
+              "acceptedBy": "fixture"
+            }
+          },
+          {
+            "streamId": "policy:paseo-core.workspace.delete",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.workspace.delete",
+              "binding": "paseo-core",
+              "action": "workspace.delete",
+              "decision": "allow",
+              "acceptedBy": "fixture"
+            }
+          },
+          {
+            "streamId": "policy:paseo-core.application.teardown",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.application.teardown",
+              "binding": "paseo-core",
+              "action": "application.teardown",
+              "decision": "deny",
+              "acceptedBy": "fixture",
+              "reason": "Contact roberto@lassembly.com to tear down an application."
+            }
+          }
+        ],
+        "applications": [
+          {
+            "application_id": "app-registered",
+            "state": "active"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-0",
+            "application_id": "app-registered",
+            "action": "agent.retire",
+            "resource": {
+              "kind": "agent",
+              "workspace_id": "ws-a",
+              "agent_id": "agent-1"
+            },
+            "requested_by": "owner",
+            "requested_at": "2026-11-20T00:00:00Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "decision": "allow"
+            }
+          }
+        },
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-1",
+            "application_id": "app-registered",
+            "action": "workspace.delete",
+            "resource": {
+              "kind": "workspace",
+              "workspace_id": "ws-a"
+            },
+            "requested_by": "owner",
+            "requested_at": "2026-11-20T00:00:00Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "decision": "allow"
+            }
+          }
+        },
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-2",
+            "application_id": "app-registered",
+            "action": "application.teardown",
+            "resource": {
+              "kind": "application"
+            },
+            "requested_by": "owner",
+            "requested_at": "2026-11-20T00:00:00Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "decision": "deny",
+              "reason": "Contact roberto@lassembly.com to tear down an application."
+            }
+          }
+        },
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-0",
+            "application_id": "app-registered",
+            "action": "agent.retire",
+            "resource": {
+              "kind": "agent",
+              "workspace_id": "ws-a",
+              "agent_id": "agent-1"
+            },
+            "requested_by": "owner",
+            "requested_at": "2026-11-20T00:00:00Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "sameAs": 0
+          }
+        }
+      ]
+    }
+  ]
+}
