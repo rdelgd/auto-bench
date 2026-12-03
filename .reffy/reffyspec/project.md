@@ -27,7 +27,7 @@ The reusable implementation is the Python distribution `lasm-core`, imported as 
 - Version 1 JSON Schemas (Draft 2020-12) are rendered from `lasm_core._schema_v1` into `src/lasm_core/schemas/v1/` by `scripts/write_schemas.py`.
 - Ledger event-data schemas are rendered from `lasm_core._schema_ledger` into `src/lasm_core/schemas/ledger/`, one file per event type and version, on a version line independent of interchange version 1.
 - Consumers such as LogicalAssembly pin a release tag as a git dependency; the package is not published to an index.
-- Node.js is not required. `tests/corpus/generator/` retains the TypeScript reference generator as provenance only.
+- Node.js is not required for the library or ordinary development. `scripts/pyodide_check.mjs` uses it to run the suite under pinned Pyodide versions, and `tests/corpus/generator/` retains the TypeScript reference generator as provenance only.
 - Markdown and ReffySpec are used for planning and project context.
 - Live MCP integration, live agent execution, source-system ingestion, persistence, and UI are adapter concerns.
 

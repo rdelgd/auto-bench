@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-07-14T21:52:14.063Z",
-  "updated_at": "2026-11-20T21:39:57.457Z",
+  "updated_at": "2026-12-03T10:07:21.395Z",
   "project_id": "auto-bench",
   "workspace_ids": [
     "lasm-v1",
@@ -17,7 +17,7 @@
       "size_bytes": 20703,
       "tags": [],
       "created_at": "2026-07-15T22:06:59.204Z",
-      "updated_at": "2026-09-23T01:30:54.770Z",
+      "updated_at": "2026-11-13T19:58:28.258Z",
       "related_changes": [
         "adopt-auto-bench-name"
       ],
@@ -37,7 +37,7 @@
       "size_bytes": 10240,
       "tags": [],
       "created_at": "2026-07-16T07:10:39.423Z",
-      "updated_at": "2026-09-23T01:30:54.770Z",
+      "updated_at": "2026-11-13T19:58:28.264Z",
       "related_changes": [
         "rename-sarb-core-to-nuveris",
         "adopt-auto-bench-name",
@@ -66,7 +66,7 @@
       "size_bytes": 20704,
       "tags": [],
       "created_at": "2026-07-15T00:01:45.565Z",
-      "updated_at": "2026-09-23T01:30:54.770Z",
+      "updated_at": "2026-11-13T19:58:28.258Z",
       "related_changes": [
         "establish-sarb-sans-io-core",
         "rename-sarb-core-to-nuveris",
@@ -101,7 +101,7 @@
       "size_bytes": 27246,
       "tags": [],
       "created_at": "2026-08-12T00:54:55.304Z",
-      "updated_at": "2026-09-23T01:30:54.770Z",
+      "updated_at": "2026-11-13T19:58:28.265Z",
       "related_changes": [
         "adopt-conformance-api"
       ],
@@ -121,7 +121,7 @@
       "size_bytes": 23209,
       "tags": [],
       "created_at": "2026-09-16T21:19:16.328Z",
-      "updated_at": "2026-09-23T01:30:54.770Z",
+      "updated_at": "2026-11-13T19:58:28.265Z",
       "related_changes": [],
       "derived_outputs": []
     },
@@ -134,7 +134,7 @@
       "size_bytes": 40921,
       "tags": [],
       "created_at": "2026-09-16T21:19:39.652Z",
-      "updated_at": "2026-09-23T01:30:54.770Z",
+      "updated_at": "2026-11-13T19:58:28.263Z",
       "related_changes": [
         "migrate-lasm-core-to-python"
       ],
@@ -154,7 +154,7 @@
       "size_bytes": 25707,
       "tags": [],
       "created_at": "2026-09-17T19:45:53.831Z",
-      "updated_at": "2026-09-23T01:30:54.770Z",
+      "updated_at": "2026-11-13T19:58:28.265Z",
       "related_changes": [],
       "derived_outputs": []
     },
@@ -167,7 +167,7 @@
       "size_bytes": 28871,
       "tags": [],
       "created_at": "2026-09-23T19:11:41.734Z",
-      "updated_at": "2026-09-23T19:11:41.734Z"
+      "updated_at": "2026-11-13T19:58:28.265Z"
     },
     {
       "id": "cfa4d2bc-189e-4982-b29d-0917a12c8c79",
@@ -178,7 +178,7 @@
       "size_bytes": 11405,
       "tags": [],
       "created_at": "2026-09-30T21:37:03.146Z",
-      "updated_at": "2026-10-07T17:31:32.247Z",
+      "updated_at": "2026-11-13T19:58:28.260Z",
       "related_changes": [
         "add-weight-patch-projection-surface"
       ],
@@ -198,7 +198,7 @@
       "size_bytes": 15258,
       "tags": [],
       "created_at": "2026-10-07T02:41:10.349Z",
-      "updated_at": "2026-10-07T17:31:32.247Z",
+      "updated_at": "2026-11-13T19:58:28.260Z",
       "related_changes": [
         "add-weight-patch-projection-surface"
       ],
@@ -218,7 +218,7 @@
       "size_bytes": 17974,
       "tags": [],
       "created_at": "2026-10-07T16:38:10.537Z",
-      "updated_at": "2026-10-12T19:03:44.806Z",
+      "updated_at": "2026-11-13T19:58:28.260Z",
       "related_changes": [
         "add-weight-patch-projection-surface"
       ],
@@ -238,7 +238,7 @@
       "size_bytes": 7704,
       "tags": [],
       "created_at": "2026-10-30T20:28:13.276Z",
-      "updated_at": "2026-11-05T08:01:13.788Z",
+      "updated_at": "2026-11-13T19:58:28.261Z",
       "related_changes": [
         "add-world-ledger-governance-events"
       ],
@@ -258,7 +258,7 @@
       "size_bytes": 6095,
       "tags": [],
       "created_at": "2026-10-30T20:45:50.726Z",
-      "updated_at": "2026-10-30T20:45:50.726Z"
+      "updated_at": "2026-11-13T19:58:28.264Z"
     },
     {
       "id": "f5c7e65f-62cf-4a34-9716-091b27e34926",
@@ -269,7 +269,7 @@
       "size_bytes": 4681,
       "tags": [],
       "created_at": "2026-10-31T01:16:30.417Z",
-      "updated_at": "2026-10-31T01:16:30.417Z"
+      "updated_at": "2026-11-13T19:58:28.264Z"
     },
     {
       "id": "8ff4a355-f99b-4b8e-84f7-7026edff68bf",
@@ -280,7 +280,7 @@
       "size_bytes": 4768,
       "tags": [],
       "created_at": "2026-10-31T23:49:59.137Z",
-      "updated_at": "2026-11-05T08:01:13.963Z",
+      "updated_at": "2026-11-13T19:58:28.263Z",
       "related_changes": [
         "add-evidence-and-verdict-events"
       ],
@@ -300,7 +300,7 @@
       "size_bytes": 5530,
       "tags": [],
       "created_at": "2026-11-01T00:02:15.452Z",
-      "updated_at": "2026-11-01T00:26:30.845Z"
+      "updated_at": "2026-11-13T19:58:28.262Z"
     },
     {
       "id": "48640097-4a10-42c2-af50-ad227d59e26a",
@@ -311,7 +311,7 @@
       "size_bytes": 4115,
       "tags": [],
       "created_at": "2026-11-01T00:26:31.480Z",
-      "updated_at": "2026-11-05T08:01:13.963Z",
+      "updated_at": "2026-11-13T19:58:28.262Z",
       "related_changes": [
         "add-evidence-and-verdict-events"
       ],
@@ -331,7 +331,7 @@
       "size_bytes": 3230,
       "tags": [],
       "created_at": "2026-11-01T00:39:50.832Z",
-      "updated_at": "2026-11-05T08:01:13.963Z",
+      "updated_at": "2026-11-13T19:58:28.262Z",
       "related_changes": [
         "add-evidence-and-verdict-events"
       ],
@@ -351,7 +351,7 @@
       "size_bytes": 7262,
       "tags": [],
       "created_at": "2026-11-01T22:51:09.195Z",
-      "updated_at": "2026-11-05T08:01:13.963Z",
+      "updated_at": "2026-11-13T19:58:28.259Z",
       "related_changes": [
         "add-evidence-and-verdict-events"
       ],
@@ -371,7 +371,7 @@
       "size_bytes": 27869,
       "tags": [],
       "created_at": "2026-11-01T22:51:09.195Z",
-      "updated_at": "2026-11-05T08:01:13.963Z",
+      "updated_at": "2026-11-13T19:58:28.263Z",
       "related_changes": [
         "add-evidence-and-verdict-events"
       ],
@@ -391,7 +391,7 @@
       "size_bytes": 5073,
       "tags": [],
       "created_at": "2026-11-01T22:53:10.049Z",
-      "updated_at": "2026-11-01T22:53:10.049Z"
+      "updated_at": "2026-11-13T19:58:28.261Z"
     },
     {
       "id": "28a2c725-b1db-4887-9c6f-8f6976a60b1e",
@@ -402,7 +402,7 @@
       "size_bytes": 6200,
       "tags": [],
       "created_at": "2026-11-01T23:04:35.674Z",
-      "updated_at": "2026-11-01T23:04:35.674Z"
+      "updated_at": "2026-11-13T19:58:28.259Z"
     },
     {
       "id": "49d33d08-37a0-4d0e-881d-6768945e112a",
@@ -413,7 +413,7 @@
       "size_bytes": 6151,
       "tags": [],
       "created_at": "2026-11-01T23:04:35.674Z",
-      "updated_at": "2026-11-01T23:04:35.674Z"
+      "updated_at": "2026-11-13T19:58:28.264Z"
     },
     {
       "id": "614b787b-6a62-4cd2-ad09-c3eb81990e24",
@@ -424,7 +424,7 @@
       "size_bytes": 1698,
       "tags": [],
       "created_at": "2026-11-01T23:16:14.668Z",
-      "updated_at": "2026-11-01T23:16:14.668Z"
+      "updated_at": "2026-11-13T19:58:28.261Z"
     },
     {
       "id": "c8a08c80-7e18-4df6-b2b1-fdc7e72ca4db",
@@ -435,7 +435,7 @@
       "size_bytes": 1969,
       "tags": [],
       "created_at": "2026-11-01T23:21:50.332Z",
-      "updated_at": "2026-11-01T23:21:50.332Z"
+      "updated_at": "2026-11-13T19:58:28.259Z"
     },
     {
       "id": "334b22a3-bf35-4bf1-87f0-2c49874044eb",
@@ -446,7 +446,7 @@
       "size_bytes": 5176,
       "tags": [],
       "created_at": "2026-11-01T23:23:45.416Z",
-      "updated_at": "2026-11-01T23:23:45.416Z"
+      "updated_at": "2026-11-13T19:58:28.260Z"
     },
     {
       "id": "207a36fc-8b62-42af-a306-73ecf8d91c0f",
@@ -457,7 +457,7 @@
       "size_bytes": 4664,
       "tags": [],
       "created_at": "2026-11-05T07:22:29.645Z",
-      "updated_at": "2026-11-05T08:01:14.124Z",
+      "updated_at": "2026-11-13T19:58:28.261Z",
       "related_changes": [
         "add-findings-evidence-v2"
       ],
@@ -477,7 +477,7 @@
       "size_bytes": 10544,
       "tags": [],
       "created_at": "2026-11-05T07:31:40.009Z",
-      "updated_at": "2026-11-05T08:01:14.124Z",
+      "updated_at": "2026-11-13T19:58:28.259Z",
       "related_changes": [
         "add-findings-evidence-v2"
       ],
@@ -497,7 +497,7 @@
       "size_bytes": 7500,
       "tags": [],
       "created_at": "2026-11-05T07:31:40.009Z",
-      "updated_at": "2026-11-05T08:01:14.124Z",
+      "updated_at": "2026-11-13T19:58:28.260Z",
       "related_changes": [
         "add-findings-evidence-v2"
       ],
@@ -517,7 +517,7 @@
       "size_bytes": 6263,
       "tags": [],
       "created_at": "2026-11-05T07:31:40.009Z",
-      "updated_at": "2026-11-05T08:01:14.124Z",
+      "updated_at": "2026-11-13T19:58:28.264Z",
       "related_changes": [
         "add-findings-evidence-v2"
       ],
@@ -537,7 +537,7 @@
       "size_bytes": 4838,
       "tags": [],
       "created_at": "2026-11-05T07:33:29.543Z",
-      "updated_at": "2026-11-05T07:33:29.543Z"
+      "updated_at": "2026-11-13T19:58:28.262Z"
     },
     {
       "id": "8f349346-c154-424d-a5f2-25555c8b3fdd",
@@ -548,7 +548,7 @@
       "size_bytes": 2326,
       "tags": [],
       "created_at": "2026-11-05T07:40:23.123Z",
-      "updated_at": "2026-11-05T07:40:23.123Z"
+      "updated_at": "2026-11-13T19:58:28.259Z"
     },
     {
       "id": "2d481421-ca5e-4146-907a-2608942c0157",
@@ -559,7 +559,7 @@
       "size_bytes": 2419,
       "tags": [],
       "created_at": "2026-11-05T07:47:59.178Z",
-      "updated_at": "2026-11-05T07:47:59.178Z"
+      "updated_at": "2026-11-13T19:58:28.261Z"
     },
     {
       "id": "05463d62-ae36-480d-989e-2d866aa2fda5",
@@ -570,7 +570,7 @@
       "size_bytes": 4213,
       "tags": [],
       "created_at": "2026-11-05T07:58:35.676Z",
-      "updated_at": "2026-11-05T07:58:35.676Z"
+      "updated_at": "2026-11-13T19:58:28.264Z"
     },
     {
       "id": "2c69f584-65ca-4688-90d9-841ebe70f789",
@@ -581,7 +581,7 @@
       "size_bytes": 3417,
       "tags": [],
       "created_at": "2026-11-05T07:58:55.690Z",
-      "updated_at": "2026-11-05T07:58:55.690Z"
+      "updated_at": "2026-11-13T19:58:28.261Z"
     },
     {
       "id": "683c3fcc-4ff6-44e9-952d-8cd6d4630f00",
@@ -592,7 +592,7 @@
       "size_bytes": 6130,
       "tags": [],
       "created_at": "2026-11-05T08:32:24.050Z",
-      "updated_at": "2026-11-05T08:32:24.050Z"
+      "updated_at": "2026-11-13T19:58:28.258Z"
     },
     {
       "id": "a2c68912-7d15-4e14-90e1-d2f72ce3f997",
@@ -603,7 +603,7 @@
       "size_bytes": 4580,
       "tags": [],
       "created_at": "2026-11-05T08:32:24.051Z",
-      "updated_at": "2026-11-05T08:32:24.051Z"
+      "updated_at": "2026-11-13T19:58:28.263Z"
     },
     {
       "id": "80e6a739-267d-489c-a43d-851a565dce92",
@@ -614,7 +614,7 @@
       "size_bytes": 3125,
       "tags": [],
       "created_at": "2026-11-06T08:42:09.118Z",
-      "updated_at": "2026-11-06T08:42:09.118Z"
+      "updated_at": "2026-11-13T19:58:28.258Z"
     },
     {
       "id": "3b378142-89c3-4ab3-8a7a-4e30e9387137",
@@ -625,7 +625,7 @@
       "size_bytes": 3100,
       "tags": [],
       "created_at": "2026-11-06T08:42:09.118Z",
-      "updated_at": "2026-11-06T08:42:09.118Z"
+      "updated_at": "2026-11-13T19:58:28.261Z"
     },
     {
       "id": "88a0741a-9f2f-4377-96a0-f8dc0bed73c9",
@@ -648,6 +648,185 @@
       "tags": [],
       "created_at": "2026-11-20T21:39:57.456Z",
       "updated_at": "2026-11-20T21:39:57.456Z"
+    },
+    {
+      "id": "d166862c-c85d-458b-854b-2a3e2da7ad2b",
+      "name": "reconstitution auto bench conformance application",
+      "filename": "reconstitution-auto-bench-conformance-application.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 11772,
+      "tags": [],
+      "created_at": "2026-12-03T09:29:59.681Z",
+      "updated_at": "2026-12-03T10:07:21.242Z",
+      "related_changes": [
+        "reconstitute-conformance-application",
+        "reconstitute-decide-request"
+      ],
+      "derived_outputs": [
+        ".reffy/reffyspec/changes/reconstitute-conformance-application/proposal.md",
+        ".reffy/reffyspec/changes/reconstitute-conformance-application/tasks.md",
+        ".reffy/reffyspec/changes/reconstitute-conformance-application/design.md",
+        ".reffy/reffyspec/changes/reconstitute-conformance-application/specs/conformance-application/spec.md",
+        ".reffy/reffyspec/changes/reconstitute-decide-request/proposal.md",
+        ".reffy/reffyspec/changes/reconstitute-decide-request/tasks.md",
+        ".reffy/reffyspec/changes/reconstitute-decide-request/design.md",
+        ".reffy/reffyspec/changes/reconstitute-decide-request/specs/world-ledger-governance-events/spec.md"
+      ]
+    },
+    {
+      "id": "eaece2bb-cb84-4c6d-b538-932f75d12fb6",
+      "name": "reconstitution msg auto bench to in vitro patching 004 shared fixture format",
+      "filename": "reconstitution-msg-auto-bench-to-in-vitro-patching-004-shared-fixture-format.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 1567,
+      "tags": [],
+      "created_at": "2026-12-03T09:31:55.436Z",
+      "updated_at": "2026-12-03T09:31:55.436Z"
+    },
+    {
+      "id": "bc0abf3a-c336-4a89-a457-24eebd1664d5",
+      "name": "reconstitution msg auto bench to nuveris 001 pyodide and fixture format",
+      "filename": "reconstitution-msg-auto-bench-to-nuveris-001-pyodide-and-fixture-format.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 4271,
+      "tags": [],
+      "created_at": "2026-12-03T09:31:55.436Z",
+      "updated_at": "2026-12-03T09:31:55.436Z"
+    },
+    {
+      "id": "dfb99abb-e778-4dd5-a364-d1ced47640ba",
+      "name": "reconstitution msg auto bench to paseo core 003 conformance application type",
+      "filename": "reconstitution-msg-auto-bench-to-paseo-core-003-conformance-application-type.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 2837,
+      "tags": [],
+      "created_at": "2026-12-03T09:31:55.436Z",
+      "updated_at": "2026-12-03T09:31:55.436Z"
+    },
+    {
+      "id": "f602515c-0409-40e4-bc8f-58339963f041",
+      "name": "reconstitution msg auto bench to rastro 002 ledger fixtures and d005",
+      "filename": "reconstitution-msg-auto-bench-to-rastro-002-ledger-fixtures-and-d005.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 3276,
+      "tags": [],
+      "created_at": "2026-12-03T09:31:55.436Z",
+      "updated_at": "2026-12-03T09:31:55.436Z"
+    },
+    {
+      "id": "316afc7c-b8d7-4aa2-b3aa-9eb1c855bed1",
+      "name": "reconstitution status auto bench",
+      "filename": "reconstitution-status-auto-bench.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 4612,
+      "tags": [],
+      "created_at": "2026-12-03T09:31:55.436Z",
+      "updated_at": "2026-12-03T10:07:21.242Z"
+    },
+    {
+      "id": "c11fc51f-9f69-4fd6-9158-0ab1d7565565",
+      "name": "reconstitution msg auto bench to nuveris 006 decide request design and fixture answers",
+      "filename": "reconstitution-msg-auto-bench-to-nuveris-006-decide-request-design-and-fixture-answers.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 3613,
+      "tags": [],
+      "created_at": "2026-12-03T09:38:45.941Z",
+      "updated_at": "2026-12-03T09:38:45.941Z"
+    },
+    {
+      "id": "3e8fefd8-224a-4609-92c6-7d25e43334c8",
+      "name": "reconstitution msg auto bench to paseo core 007 application contract ack",
+      "filename": "reconstitution-msg-auto-bench-to-paseo-core-007-application-contract-ack.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 2341,
+      "tags": [],
+      "created_at": "2026-12-03T09:38:45.941Z",
+      "updated_at": "2026-12-03T09:38:45.941Z"
+    },
+    {
+      "id": "f30109d0-3ddb-49a6-875a-1b3d5e3daaa7",
+      "name": "reconstitution msg auto bench to rastro 005 deltas confirmed",
+      "filename": "reconstitution-msg-auto-bench-to-rastro-005-deltas-confirmed.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 2665,
+      "tags": [],
+      "created_at": "2026-12-03T09:38:45.941Z",
+      "updated_at": "2026-12-03T09:38:45.941Z"
+    },
+    {
+      "id": "6835f1f3-91fd-4b12-b2f8-68363b656e2f",
+      "name": "reconstitution msg auto bench to in vitro patching 009 shared envelope agreed",
+      "filename": "reconstitution-msg-auto-bench-to-in-vitro-patching-009-shared-envelope-agreed.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 1363,
+      "tags": [],
+      "created_at": "2026-12-03T09:49:15.843Z",
+      "updated_at": "2026-12-03T09:49:15.843Z"
+    },
+    {
+      "id": "aad4c9fd-7088-4174-8145-2dcf737f3a20",
+      "name": "reconstitution msg auto bench to nuveris 008 lasm core 0.7.0 ready",
+      "filename": "reconstitution-msg-auto-bench-to-nuveris-008-lasm-core-0.7.0-ready.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 3404,
+      "tags": [],
+      "created_at": "2026-12-03T09:49:15.843Z",
+      "updated_at": "2026-12-03T09:49:15.843Z"
+    },
+    {
+      "id": "5b000f29-1d8c-4d86-8f80-e56aec6258b6",
+      "name": "reconstitution msg auto bench to rastro 010 sandbox and suite notes",
+      "filename": "reconstitution-msg-auto-bench-to-rastro-010-sandbox-and-suite-notes.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 1379,
+      "tags": [],
+      "created_at": "2026-12-03T09:49:15.843Z",
+      "updated_at": "2026-12-03T09:49:15.843Z"
+    },
+    {
+      "id": "4b40ca68-3bfd-459f-b84c-56082f9f3f43",
+      "name": "reconstitution msg auto bench to nuveris 011 format asks answered",
+      "filename": "reconstitution-msg-auto-bench-to-nuveris-011-format-asks-answered.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 4467,
+      "tags": [],
+      "created_at": "2026-12-03T10:07:21.394Z",
+      "updated_at": "2026-12-03T10:07:21.394Z"
+    },
+    {
+      "id": "e331a46b-904b-4a60-8a3f-88bf4e9af53c",
+      "name": "reconstitution msg auto bench to paseo core 013 sandbox ledger principals",
+      "filename": "reconstitution-msg-auto-bench-to-paseo-core-013-sandbox-ledger-principals.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 1427,
+      "tags": [],
+      "created_at": "2026-12-03T10:07:21.394Z",
+      "updated_at": "2026-12-03T10:07:21.394Z"
+    },
+    {
+      "id": "6914f1cf-c954-45a6-8153-2c35a0af89b2",
+      "name": "reconstitution msg auto bench to rastro 012 ledger storage suite ready",
+      "filename": "reconstitution-msg-auto-bench-to-rastro-012-ledger-storage-suite-ready.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 2542,
+      "tags": [],
+      "created_at": "2026-12-03T10:07:21.395Z",
+      "updated_at": "2026-12-03T10:07:21.395Z"
     }
   ]
 }
