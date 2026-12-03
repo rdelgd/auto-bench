@@ -10,4 +10,4 @@
 
 ## 3. Release
 - [x] 3.1 `uv run pytest`, `uv run mypy`, schema check and the Pyodide check pass. (756 passed on CPython; 754 passed and 2 skipped on each of Pyodide 0.27.8, 0.29.5 and 314.0.8, from the built 0.7.0 wheel.)
-- [ ] 3.2 Tag `v0.7.0` and tell nuveris and paseo-core. (Version is bumped in the working tree. The commit and tag wait for Roberto.)
+- [x] 3.2 Tag `v0.7.0` and tell nuveris and paseo-core. (Tag `ebe7ce5` on `5f4f26f`, pushed and checked by a clean install. Messages 014 and 015.)
