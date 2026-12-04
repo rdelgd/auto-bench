@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
-KINDS = ("test", "policy", "conformance")
+KINDS = ("test", "policy", "conformance", "application", "episode")
 RESERVED = ("evidence/", "sampled-out/")
 
 
@@ -34,6 +34,11 @@ GRANTS = {
     "t-witness": Grant("witness-app", {("test", "probe.appended")}),
     "t-reader": Grant("reader-app", reads=True),
     "t-conformance": Grant("auto-bench-conformance", {("conformance", "conformance.observed"), ("conformance", "conformance.judged")}),
+    # For seeding a Pinekin episode as the real writers would record it.
+    "t-lasm-pinekin": Grant("lasm-pinekin", {("policy", "policy.accepted"), ("application", "decision.made")}),
+    "t-pinekin-game": Grant("pinekin-game-0001", {("episode", "pinekin.permit.step")}),
+    # A misconfigured grant: the game allowed to write decisions, which only governance should.
+    "t-game-writes-decisions": Grant("pinekin-game-0001", {("application", "decision.made")}),
 }
 CREDENTIALS = {"default": "t-default", "writer-b": "t-writer-b", "witness": "t-witness", "reader": "t-reader"}
 PUBLISH_CREDENTIALS = {"conformance": "t-conformance", "reader": "t-reader"}

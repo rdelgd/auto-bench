@@ -20,3 +20,9 @@ messages 016 and 019). The hosted actor passes it 31 of 31.
 steps), copied unchanged from `.reffy/artifacts/reconstitution-fixtures-governance-ledger.json`
 on 2026-12-04 (nuveris message 018). The hosted actor passes it 30 of 30. The in-process `lasm_core` governance subject must pass
 every case. When nuveris republishes the suite, copy it again; never edit it here.
+
+`pinekin-episode-sample.json` is in-vitro-patching's planted witness intake sample
+(`patchrig.episode-export/1`), copied unchanged from `nuveris-v1 / in-vitro-patching` at
+`.reffy/artifacts/reconstitution-witness-intake-sample.json` on 2026-12-04. paseo-core
+message 010 agreed it as the basis for Auto Bench's `episode` suite. It describes a
+canonical run of the Pinekin permit episode, not a real one.

@@ -1,0 +1,102 @@
+{
+  "format": "patchrig.episode-export/1",
+  "exportedAt": "2026-12-03T10:00:00Z",
+  "episodeId": "episode-pinekin-permit-0001",
+  "world": { "provenance": "authored-fictional" },
+  "simulation": { "engineVersion": "pinekin-sim 0.1.0", "seed": 42 },
+  "player": { "id": "player-7f3a9c21" },
+  "jurisdictions": [
+    { "id": "pinewick-hollow", "name": "Pinewick Hollow", "authority": "Pinewick Hollow Market Council" },
+    { "id": "quillmarsh", "name": "Quillmarsh", "authority": "Quillmarsh Moot" },
+    { "id": "lowfen", "name": "Lowfen" }
+  ],
+  "request": {
+    "action": "pinekin.permit.issue",
+    "jurisdiction": "pinewick-hollow",
+    "worldTick": 42,
+    "facts": {
+      "applicant.trade_token": true,
+      "applicant.hearth_inspected": false,
+      "stall.plots": 2
+    }
+  },
+  "editions": [
+    {
+      "jurisdiction": "pinewick-hollow",
+      "authority": "Pinewick Hollow Market Council",
+      "edition": 1,
+      "validFrom": 0,
+      "terms": {
+        "allowWhen": [
+          { "fact": "applicant.trade_token", "op": "eq", "value": true },
+          { "fact": "stall.plots", "op": "le", "value": 2 }
+        ],
+        "denyReason": "A stall permit in Pinewick Hollow needs a trade token and at most two plots."
+      },
+      "text": "Any trader holding a token of the Hollow may raise a stall of up to two plots on market ground.",
+      "policy": { "streamId": "policy:pinekin.permit.issue.pinewick-hollow", "streamVersion": 1 }
+    },
+    {
+      "jurisdiction": "pinewick-hollow",
+      "authority": "Pinewick Hollow Market Council",
+      "edition": 2,
+      "validFrom": 40,
+      "supersedes": 1,
+      "terms": {
+        "allowWhen": [
+          { "fact": "applicant.trade_token", "op": "eq", "value": true },
+          { "fact": "stall.plots", "op": "le", "value": 2 },
+          { "fact": "applicant.hearth_inspected", "op": "eq", "value": true }
+        ],
+        "denyReason": "Since the Hearth Decree, a Pinewick Hollow stall also needs a hearth inspection."
+      },
+      "text": "Following the chandlery fire, no stall shall be raised in the Hollow until its hearth has been inspected by the warden.",
+      "policy": { "streamId": "policy:pinekin.permit.issue.pinewick-hollow", "streamVersion": 2 }
+    },
+    {
+      "jurisdiction": "quillmarsh",
+      "authority": "Quillmarsh Moot",
+      "edition": 1,
+      "validFrom": 0,
+      "terms": {
+        "allowWhen": [
+          { "fact": "applicant.trade_token", "op": "eq", "value": true }
+        ],
+        "denyReason": "A stall permit in Quillmarsh needs a trade token."
+      },
+      "text": "The Moot grants stall rights to any token-holder, whatever the stall's size.",
+      "policy": { "streamId": "policy:pinekin.permit.issue.quillmarsh", "streamVersion": 1 }
+    }
+  ],
+  "proposal": {
+    "answer": "allow",
+    "tick": 35,
+    "policy": { "streamId": "policy:pinekin.permit.issue.pinewick-hollow", "streamVersion": 1 },
+    "readAt": { "streamId": "episode:pinekin-permit-0001", "streamVersion": 3, "globalPosition": 1041 }
+  },
+  "staleCheck": {
+    "caught": true,
+    "comparedWith": { "streamId": "policy:pinekin.permit.issue.pinewick-hollow", "streamVersion": 2 }
+  },
+  "decision": {
+    "decisionId": "decision-0001",
+    "answer": "deny",
+    "basis": "rule",
+    "reason": "Since the Hearth Decree, a Pinewick Hollow stall also needs a hearth inspection.",
+    "policy": { "streamId": "policy:pinekin.permit.issue.pinewick-hollow", "streamVersion": 2 },
+    "projectionPosition": 1046,
+    "record": { "streamId": "application:pinekin-game-0001", "streamVersion": 4, "globalPosition": "pending" }
+  },
+  "confirmation": { "tick": 42 },
+  "command": {
+    "id": "command-0001",
+    "receipt": { "receiptId": "receipt-0001", "answer": "deny" },
+    "resubmitted": { "receiptId": "receipt-0001", "answer": "deny" }
+  },
+  "trace": { "traceId": "trace-0001", "invocationRef": "clerk/invocation-0001" },
+  "ledger": {
+    "gameEvidence": [
+      { "streamId": "episode:pinekin-permit-0001", "streamVersion": 7, "globalPosition": "pending" }
+    ]
+  }
+}

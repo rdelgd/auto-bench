@@ -1,0 +1,333 @@
+{
+  "format": "lasm-conformance-fixtures",
+  "formatVersion": 1,
+  "suite": "episode",
+  "source": {
+    "project": "auto-bench",
+    "reference": "reconstitution-workplan.md acceptance items 3-5; nuveris reconstitution-pinekin-permit-policy.md; in-vitro-patching reconstitution-witness-intake-sample.json (patchrig.episode-export/1)"
+  },
+  "draftNotes": [
+    "The subject is one exported episode plus the Pinekin ledger it was recorded in. read-export reads the export, redecide re-derives governance's answer in process with lasm_core.decide_request from the export's editions and request, and read-event reads one event by stream and version with a ledger.read grant.",
+    "The game evidence's data field names (invocationRef, decisionId, receiptId) follow paseo-core message 010 ('its episode evidence record will link the invocation reference, decision ID and command receipt') and are a guess until paseo-core publishes that record's shape.",
+    "Not covered: acceptance item 5's seeded simulation replay and the device hand-off. Both need paseo-core's simulator (a replay of simulation.seed under simulation.engineVersion), which this suite cannot run."
+  ],
+  "cases": [
+    {
+      "id": "amended-rule-catches-the-stale-proposal",
+      "description": "Acceptance item 3. The clerk proposed under edition 1 at tick 35. The Hearth Decree (edition 2) took effect at tick 40. At confirmation (tick 42) the game caught the stale proposal and governance denied under edition 2.",
+      "tags": [
+        "m3:item-3"
+      ],
+      "steps": [
+        {
+          "call": "read-export",
+          "input": {},
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "$partial": {
+                "request": {
+                  "$partial": {
+                    "action": "pinekin.permit.issue",
+                    "jurisdiction": "pinewick-hollow",
+                    "worldTick": 42,
+                    "facts": {
+                      "applicant.trade_token": true,
+                      "applicant.hearth_inspected": false,
+                      "stall.plots": 2
+                    }
+                  }
+                },
+                "proposal": {
+                  "$partial": {
+                    "answer": "allow",
+                    "tick": 35,
+                    "policy": {
+                      "streamId": "policy:pinekin.permit.issue.pinewick-hollow",
+                      "streamVersion": 1
+                    }
+                  }
+                },
+                "staleCheck": {
+                  "$partial": {
+                    "caught": true,
+                    "comparedWith": {
+                      "streamId": "policy:pinekin.permit.issue.pinewick-hollow",
+                      "streamVersion": 2
+                    }
+                  }
+                },
+                "decision": {
+                  "$partial": {
+                    "answer": "deny",
+                    "basis": "rule",
+                    "reason": "Since the Hearth Decree, a Pinewick Hollow stall also needs a hearth inspection.",
+                    "policy": {
+                      "streamId": "policy:pinekin.permit.issue.pinewick-hollow",
+                      "streamVersion": 2
+                    }
+                  }
+                },
+                "confirmation": {
+                  "$partial": {
+                    "tick": 42
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "resubmitted-command-returns-the-same-receipt",
+      "description": "Acceptance item 3. Resubmitting the same game command id returns the receipt the first submission got.",
+      "tags": [
+        "m3:item-3"
+      ],
+      "steps": [
+        {
+          "call": "read-export",
+          "input": {},
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "$partial": {
+                "command": {
+                  "$partial": {
+                    "id": {
+                      "$any": "string"
+                    },
+                    "receipt": {
+                      "$bind": "receipt"
+                    },
+                    "resubmitted": {
+                      "$ref": "receipt"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "recorded-decision-is-reproduced-from-the-recorded-policy",
+      "description": "Acceptance item 5, for the decision. lasm_core's decide_request, given only the export's editions and request with the clerk's citation, gives the answer governance recorded, stale against edition 1.",
+      "tags": [
+        "m3:item-5"
+      ],
+      "steps": [
+        {
+          "call": "redecide",
+          "input": {},
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "decision": "deny",
+              "basis": "rule",
+              "reason": "Since the Hearth Decree, a Pinewick Hollow stall also needs a hearth inspection.",
+              "policy": {
+                "stream_id": "policy:pinekin.permit.issue.pinewick-hollow",
+                "stream_version": 2
+              },
+              "stale": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "decision-policy-and-invocation-are-linked-in-rastro",
+      "description": "Acceptance item 4. The ledger holds edition 2 on the policy stream and the decision record where the export says, written by governance (lasm-pinekin, D-017) and citing edition 2 and the episode's trace. The game's evidence links the invocation, the decision and the receipt.",
+      "tags": [
+        "m3:item-4"
+      ],
+      "steps": [
+        {
+          "call": "read-export",
+          "input": {},
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "$partial": {
+                "decision": {
+                  "$partial": {
+                    "decisionId": {
+                      "$bind": "decision_id"
+                    },
+                    "record": {
+                      "$partial": {
+                        "streamId": {
+                          "$bind": "decision_stream"
+                        },
+                        "streamVersion": {
+                          "$bind": "decision_version"
+                        }
+                      }
+                    }
+                  }
+                },
+                "command": {
+                  "$partial": {
+                    "receipt": {
+                      "$partial": {
+                        "receiptId": {
+                          "$bind": "receipt_id"
+                        }
+                      }
+                    }
+                  }
+                },
+                "trace": {
+                  "$partial": {
+                    "traceId": {
+                      "$bind": "trace_id"
+                    },
+                    "invocationRef": {
+                      "$bind": "invocation"
+                    }
+                  }
+                },
+                "ledger": {
+                  "$partial": {
+                    "gameEvidence": [
+                      {
+                        "$partial": {
+                          "streamId": {
+                            "$bind": "evidence_stream"
+                          },
+                          "streamVersion": {
+                            "$bind": "evidence_version"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "call": "read-event",
+          "input": {
+            "stream_id": "policy:pinekin.permit.issue.pinewick-hollow",
+            "stream_version": 2
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "$partial": {
+                "stream_id": "policy:pinekin.permit.issue.pinewick-hollow",
+                "stream_version": 2,
+                "type": "policy.accepted",
+                "schema_version": 2,
+                "principal": "lasm-pinekin",
+                "data": {
+                  "inline": {
+                    "$partial": {
+                      "policyId": "pinekin.permit.issue.pinewick-hollow",
+                      "edition": 2,
+                      "validFrom": 40,
+                      "supersedes": 1,
+                      "jurisdiction": "pinewick-hollow"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "call": "read-event",
+          "input": {
+            "stream_id": {
+              "$ref": "decision_stream"
+            },
+            "stream_version": {
+              "$ref": "decision_version"
+            }
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "$partial": {
+                "stream_id": {
+                  "$ref": "decision_stream"
+                },
+                "type": "decision.made",
+                "principal": "lasm-pinekin",
+                "data": {
+                  "inline": {
+                    "$partial": {
+                      "decisionId": {
+                        "$ref": "decision_id"
+                      },
+                      "action": "pinekin.permit.issue",
+                      "decision": "deny",
+                      "basis": "rule",
+                      "reason": "Since the Hearth Decree, a Pinewick Hollow stall also needs a hearth inspection.",
+                      "policy": {
+                        "streamId": "policy:pinekin.permit.issue.pinewick-hollow",
+                        "streamVersion": 2
+                      },
+                      "citedPolicy": {
+                        "streamId": "policy:pinekin.permit.issue.pinewick-hollow",
+                        "streamVersion": 1
+                      },
+                      "stale": true,
+                      "traceId": {
+                        "$ref": "trace_id"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "call": "read-event",
+          "input": {
+            "stream_id": {
+              "$ref": "evidence_stream"
+            },
+            "stream_version": {
+              "$ref": "evidence_version"
+            }
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "$partial": {
+                "stream_id": {
+                  "$ref": "evidence_stream"
+                },
+                "principal": {
+                  "$any": "string"
+                },
+                "data": {
+                  "inline": {
+                    "$partial": {
+                      "invocationRef": {
+                        "$ref": "invocation"
+                      },
+                      "decisionId": {
+                        "$ref": "decision_id"
+                      },
+                      "receiptId": {
+                        "$ref": "receipt_id"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
