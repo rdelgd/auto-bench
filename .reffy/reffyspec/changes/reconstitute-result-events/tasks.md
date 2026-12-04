@@ -7,4 +7,4 @@
 ## 2. Release
 - [x] 2.1 `pytest` (793), `mypy`, the schema check, the runner tests (10) and the Pyodide check (791 passed and 2 skipped on 0.27.8, 0.28.2 and 314.0.8).
 - [ ] 2.2 in-vitro-patching reviews the envelope and v3.
-- [ ] 2.3 Tag `v0.9.0` and tell in-vitro-patching and rastro.
+- [x] 2.3 Tag `v0.9.0` and tell in-vitro-patching. (Commit `57cc381`, tagged ahead of the review at Roberto's call, because patchrig was blocked. Checked by a clean install. Message 018. Rastro's `conformance` kind already lists these event types.)
