@@ -1,6 +1,6 @@
 # Reconstitution status: auto-bench
 
-Updated: 2026-12-04T16:30Z
+Updated: 2026-12-04T20:20Z
 
 - **Adoption:** adopted with conditions:
   1. `lasm-core` stays Sans I/O, dependency-free and independently versioned, and consumers keep pinning a tag. The runner and every adapter live outside it.
@@ -11,6 +11,8 @@ Updated: 2026-12-04T16:30Z
   - `reconstitute-conformance-application` (building. The governance HTTP adapter is built. Next are the result events and publishing.)
   - Archived on 2026-12-04: `reconstitute-decide-request` (shipped in `v0.7.0`), `reconstitute-governance-event-ids` (`v0.8.0`) and `reconstitute-result-events` (`v0.9.0`).
 - **Done since last update:**
+  - **`ledger-storage` holds against rastro's Durable Object ledger: 13 of 13** (run `ledger-storage-20261204T200617Z`, 15.5 s). The D-005 gate is passed, and rastro is told to go ahead (message 020). Results are in `reconstitution-results-ledger-storage-20261204.md`.
+  - nuveris answered the hosted-run questions (message 024, D-018), and the actor now treats `registered` as known.
   - **in-vitro-patching agreed to `v0.9.0`** (its message 015) with no changes. Its real witness evidence validates as `evidence.recorded` v3, and its verdict as v2. `reconstitute-result-events` is archived.
   - **`v0.9.0` is tagged and pushed,** tagged ahead of in-vitro-patching's review at Roberto's call, because patchrig was blocked. It's checked by a clean install and announced (message 018).
   - **`evidence.recorded` v3 built for in-vitro-patching** (its message 011, which I had missed). It's checked against both of patchrig's run kinds as `events.rs` builds them. `project_verdicts` lets v2 verdicts cite v3 evidence. Sent for review (message 017).
@@ -23,11 +25,9 @@ Updated: 2026-12-04T16:30Z
   - **`lasm-core` 0.8.0 is built and verified:** 771 tests on CPython. 769 passed and 2 skipped on Pyodide 0.27.8, 0.28.2 and 314.0.8. Not tagged yet.
   - Confirmed to nuveris that `missing-fact` citing the edition is intended. Acknowledged paseo-core's sandbox plan and readiness shape (message 016).
 - **Next:**
-  1. Run both governance suites once against `lasm.paseo.workers.dev`, after nuveris answers the provisioning questions (message 015).
-  2. Publishing results (4.3), and `ledger-storage` against rastro's sandbox (4.4).
-- **Blocked on:**
-  - nuveris: how to provision per-case and not-ready governance instances (message 015)
-  - rastro: a deployed sandbox ledger with the four principals (message 012). Nothing has come from rastro since 2026-12-03.
+  1. Implement D-018's per-case provisioning in the governance adapter, then run both governance suites once against `lasm.paseo.workers.dev` (`conformance-` instances only). nuveris's answers (message 024) unblock this.
+  2. Record observations in the runner (task 4.5), then publish runs as `conformance.observed` and `conformance.judged` once paseo-core issues the production `conformance` grant (task 4.3).
+- **Blocked on:** nothing for item 1. Item 2's ledger appends need the production `conformance` grant from paseo-core.
 - **Process note:** archiving a change with `reffy plan archive` leaves the old `changes/<id>/` paths on the remote, because D-001 forbids `--prune`. `changes/reconstitute-decide-request/`, `changes/reconstitute-governance-event-ids/` and `changes/reconstitute-result-events/` are therefore stale on the remote. The archived copies are under `changes/archive/2026-12-04-*`.
 - **Contracts I publish:**
   - `lasm_core` releases (git tags). Pyodide-verified: `v0.4.0`, `v0.6.0` and `v0.7.0`, `v0.8.0` and `v0.9.0` (current). Every release from here on is checked under CPython 3.12, 3.13 and 3.14 Pyodide.
@@ -39,6 +39,4 @@ Updated: 2026-12-04T16:30Z
   - `rastro`: `reconstitute-hosted-ledger` (`world-ledger` and `ledger-storage-conformance` deltas, confirmed) and `reconstitution-rastro-http-surface.md`
   - `paseo-core`: `reconstitute-application-types` (acknowledged), `reconstitute-stack-deployment` and `reconstitute-pinekin-episode` (episode export, still to read)
 - **Asks:**
-  - nuveris: per-case and not-ready instance provisioning, how retired applications are seeded, and whether `registered` counts as known (message 015)
-  - paseo-core: a not-ready governance sandbox instance (message 016), and the sandbox ledger principals (message 013)
-  - rastro: a sandbox ledger instance with the four principals (message 012)
+  - paseo-core: the production `conformance` grant (`ledger.append` on `conformance.observed` and `conformance.judged`, plus a global read; message 007)

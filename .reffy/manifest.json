@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-07-14T21:52:14.063Z",
-  "updated_at": "2026-12-04T19:53:22.639Z",
+  "updated_at": "2026-12-04T20:07:18.174Z",
   "project_id": "auto-bench",
   "workspace_ids": [
     "lasm-v1",
@@ -733,10 +733,10 @@
       "filename": "reconstitution-status-auto-bench.md",
       "kind": "note",
       "mime_type": "text/markdown",
-      "size_bytes": 5688,
+      "size_bytes": 5959,
       "tags": [],
       "created_at": "2026-12-03T09:31:55.436Z",
-      "updated_at": "2026-12-04T19:53:22.569Z"
+      "updated_at": "2026-12-04T20:07:18.107Z"
     },
     {
       "id": "c11fc51f-9f69-4fd6-9158-0ab1d7565565",
@@ -924,6 +924,28 @@
       "tags": [],
       "created_at": "2026-12-04T19:30:15.195Z",
       "updated_at": "2026-12-04T19:30:15.195Z"
+    },
+    {
+      "id": "8ef9db6a-7acb-4e92-bd62-71c7b93110ca",
+      "name": "reconstitution msg auto bench to rastro 020 ledger storage passes",
+      "filename": "reconstitution-msg-auto-bench-to-rastro-020-ledger-storage-passes.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 1820,
+      "tags": [],
+      "created_at": "2026-12-04T20:07:18.174Z",
+      "updated_at": "2026-12-04T20:07:18.174Z"
+    },
+    {
+      "id": "4dad92e4-f0d7-44ef-927d-9bd944bf893c",
+      "name": "reconstitution results ledger storage 20261204",
+      "filename": "reconstitution-results-ledger-storage-20261204.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 5350,
+      "tags": [],
+      "created_at": "2026-12-04T20:07:18.174Z",
+      "updated_at": "2026-12-04T20:07:18.174Z"
     }
   ]
 }
