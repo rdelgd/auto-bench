@@ -16,16 +16,8 @@ from lasm_core.conformance_fixtures import validate_fixture_file
 ROOT = Path(__file__).parents[2]
 SUITE: dict[str, Any] = json.loads((ROOT / "fixtures" / "episode.json").read_text(encoding="utf-8"))
 SAMPLE_PATH = ROOT / "tests" / "conformance" / "pinekin-episode-sample.json"
-PLANTED: dict[str, Any] = json.loads(SAMPLE_PATH.read_text(encoding="utf-8"))
+SAMPLE: dict[str, Any] = json.loads(SAMPLE_PATH.read_text(encoding="utf-8"))
 P = "policy:pinekin.permit.issue.pinewick-hollow"
-# The planted sample predates paseo-core message 020. Until in-vitro-patching republishes it, add the
-# two staleCheck fields the producer contract now requires, with the values from in-vitro-patching
-# message 019's example: the stale decision one version before the final one on the same stream.
-SAMPLE: dict[str, Any] = copy.deepcopy(PLANTED)
-SAMPLE["staleCheck"].update(
-    decisionId="decision-0001-stale",
-    record={**PLANTED["decision"]["record"], "streamVersion": PLANTED["decision"]["record"]["streamVersion"] - 1},
-)
 
 
 def _append(ledger: RastroLedger, bearer: str, stream: str, version: int, event_id: str, event_type: str, schema: int, data: Any) -> None:
@@ -156,8 +148,9 @@ def test_the_episode_envelope_names_the_export_by_digest() -> None:
 
 
 def test_an_export_from_before_message_020_fails_the_stale_check() -> None:
-    assert "decisionId" not in PLANTED["staleCheck"]
-    assert _results(PLANTED)["amended-rule-catches-the-stale-proposal"]["result"] == "fail"
+    old = copy.deepcopy(SAMPLE)
+    del old["staleCheck"]["decisionId"], old["staleCheck"]["record"]
+    assert _results(old)["amended-rule-catches-the-stale-proposal"]["result"] == "fail"
 
 
 def test_the_exports_stale_decision_must_be_the_evidences() -> None:

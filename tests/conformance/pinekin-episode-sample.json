@@ -76,7 +76,9 @@
   },
   "staleCheck": {
     "caught": true,
-    "comparedWith": { "streamId": "policy:pinekin.permit.issue.pinewick-hollow", "streamVersion": 2 }
+    "comparedWith": { "streamId": "policy:pinekin.permit.issue.pinewick-hollow", "streamVersion": 2 },
+    "decisionId": "decision-0001-stale",
+    "record": { "streamId": "application:pinekin-game-0001", "streamVersion": 3, "globalPosition": "pending" }
   },
   "decision": {
     "decisionId": "decision-0001",

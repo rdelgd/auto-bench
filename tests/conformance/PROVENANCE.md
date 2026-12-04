@@ -23,6 +23,8 @@ every case. When nuveris republishes the suite, copy it again; never edit it her
 
 `pinekin-episode-sample.json` is in-vitro-patching's planted witness intake sample
 (`patchrig.episode-export/1`), copied unchanged from `nuveris-v1 / in-vitro-patching` at
-`.reffy/artifacts/reconstitution-witness-intake-sample.json` on 2026-12-04. paseo-core
-message 010 agreed it as the basis for Auto Bench's `episode` suite. It describes a
+`.reffy/artifacts/reconstitution-witness-intake-sample.json`, last on 2026-12-05 after
+in-vitro-patching republished it with `staleCheck.decisionId` and `staleCheck.record`
+(its message 020, following paseo-core message 020). paseo-core message 010 agreed it as the
+basis for Auto Bench's `episode` suite. It describes a
 canonical run of the Pinekin permit episode, not a real one.
