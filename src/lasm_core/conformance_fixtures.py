@@ -63,9 +63,10 @@ SUITE_CALLS: Mapping[str, tuple[str, ...]] = {
     # lifecycle change. put-application is paseo-core's management channel (D-014).
     "governance-ledger": ("accept-policy", "decide", "put-application", "read-stream"),
     "ledger-storage": ("append", "read-stream", "read-global", "mutate"),
-    # An exported episode (patchrig.episode-export/1): read it, re-derive governance's answer from
-    # its own editions and request, and read the ledger events it says were recorded.
-    "episode": ("read-export", "redecide", "read-event"),
+    # An exported episode (patchrig.episode-export/1): read it, re-derive governance's answers from
+    # its own editions and request, and read the ledger events it says were recorded, by stream
+    # version or, for a decision, by its D-016 event id.
+    "episode": ("read-export", "redecide", "read-event", "read-decision"),
 }
 ANY_KINDS = ("any", "null", "string", "integer", "number", "boolean", "object", "array", "timestamp")
 _MATCHER_KEYS = ("$any", "$bind", "$ref", "$absent", "$partial")

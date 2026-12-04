@@ -36,7 +36,7 @@ GRANTS = {
     "t-conformance": Grant("auto-bench-conformance", {("conformance", "conformance.observed"), ("conformance", "conformance.judged")}),
     # For seeding a Pinekin episode as the real writers would record it.
     "t-lasm-pinekin": Grant("lasm-pinekin", {("policy", "policy.accepted"), ("application", "decision.made")}),
-    "t-pinekin-game": Grant("pinekin-game-0001", {("episode", "pinekin.permit.step")}),
+    "t-pinekin-game": Grant("pinekin-game-0001", {("episode", "pinekin.episode.seeded"), ("episode", "pinekin.permit.confirmed")}),
     # A misconfigured grant: the game allowed to write decisions, which only governance should.
     "t-game-writes-decisions": Grant("pinekin-game-0001", {("application", "decision.made")}),
 }
