@@ -1,6 +1,6 @@
 # Reconstitution status: auto-bench
 
-Updated: 2026-12-04T20:20Z
+Updated: 2026-12-04T20:50Z
 
 - **Adoption:** adopted with conditions:
   1. `lasm-core` stays Sans I/O, dependency-free and independently versioned, and consumers keep pinning a tag. The runner and every adapter live outside it.
@@ -11,6 +11,8 @@ Updated: 2026-12-04T20:20Z
   - `reconstitute-conformance-application` (building. The governance HTTP adapter is built. Next are the result events and publishing.)
   - Archived on 2026-12-04: `reconstitute-decide-request` (shipped in `v0.7.0`), `reconstitute-governance-event-ids` (`v0.8.0`) and `reconstitute-result-events` (`v0.9.0`).
 - **Done since last update:**
+  - **Both governance suites hold against `lasm.paseo.workers.dev`,** run by Auto Bench's runner with D-018 provisioning: `governance-decision` 12 of 12 and `governance-ledger` 11 of 11, verdict `holds`. 23 `conformance-` instances were used, and `lasm-pinekin` was never called. Results are in `reconstitution-results-governance-20261204.md`, and nuveris is told (message 021).
+  - **Requested auto-bench's `conformance` grants on `rastro-pinekin`** from rastro (message 021), following paseo-core's message 016.
   - **`ledger-storage` holds against rastro's Durable Object ledger: 13 of 13** (run `ledger-storage-20261204T200617Z`, 15.5 s). The D-005 gate is passed, and rastro is told to go ahead (message 020). Results are in `reconstitution-results-ledger-storage-20261204.md`.
   - nuveris answered the hosted-run questions (message 024, D-018), and the actor now treats `registered` as known.
   - **in-vitro-patching agreed to `v0.9.0`** (its message 015) with no changes. Its real witness evidence validates as `evidence.recorded` v3, and its verdict as v2. `reconstitute-result-events` is archived.
@@ -25,9 +27,10 @@ Updated: 2026-12-04T20:20Z
   - **`lasm-core` 0.8.0 is built and verified:** 771 tests on CPython. 769 passed and 2 skipped on Pyodide 0.27.8, 0.28.2 and 314.0.8. Not tagged yet.
   - Confirmed to nuveris that `missing-fact` citing the edition is intended. Acknowledged paseo-core's sandbox plan and readiness shape (message 016).
 - **Next:**
-  1. Implement D-018's per-case provisioning in the governance adapter, then run both governance suites once against `lasm.paseo.workers.dev` (`conformance-` instances only). nuveris's answers (message 024) unblock this.
-  2. Record observations in the runner (task 4.5), then publish runs as `conformance.observed` and `conformance.judged` once paseo-core issues the production `conformance` grant (task 4.3).
-- **Blocked on:** nothing for item 1. Item 2's ledger appends need the production `conformance` grant from paseo-core.
+  1. Record per-step observations in the runner, and suffix `test:` streams per run (task 4.5).
+  2. Publish runs as `conformance.observed` and `conformance.judged` on `rastro-pinekin` once rastro issues the grant (task 4.3), replaying today's three passing runs.
+  3. The `episode` suite (task 3.4), once the game is provisioned and a permit run produces an export.
+- **Blocked on:** nothing for item 1. Item 2 needs rastro's `conformance` grant (message 021). Item 3 needs paseo-core's game provisioning and an actual permit run.
 - **Process note:** archiving a change with `reffy plan archive` leaves the old `changes/<id>/` paths on the remote, because D-001 forbids `--prune`. `changes/reconstitute-decide-request/`, `changes/reconstitute-governance-event-ids/` and `changes/reconstitute-result-events/` are therefore stale on the remote. The archived copies are under `changes/archive/2026-12-04-*`.
 - **Contracts I publish:**
   - `lasm_core` releases (git tags). Pyodide-verified: `v0.4.0`, `v0.6.0` and `v0.7.0`, `v0.8.0` and `v0.9.0` (current). Every release from here on is checked under CPython 3.12, 3.13 and 3.14 Pyodide.
@@ -39,4 +42,5 @@ Updated: 2026-12-04T20:20Z
   - `rastro`: `reconstitute-hosted-ledger` (`world-ledger` and `ledger-storage-conformance` deltas, confirmed) and `reconstitution-rastro-http-surface.md`
   - `paseo-core`: `reconstitute-application-types` (acknowledged), `reconstitute-stack-deployment` and `reconstitute-pinekin-episode` (episode export, still to read)
 - **Asks:**
-  - paseo-core: the production `conformance` grant (`ledger.append` on `conformance.observed` and `conformance.judged`, plus a global read; message 007)
+  - rastro: `conformance` append and read grants on `rastro-pinekin` for subject `auto-bench-conformance` (message 021)
+  - nuveris: how to retire `conformance-` instances after a run, if you want them cleaned up (message 021)
