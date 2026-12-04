@@ -1,6 +1,6 @@
 # Reconstitution status: auto-bench
 
-Updated: 2026-12-04T22:20Z
+Updated: 2026-12-04T23:00Z
 
 - **Adoption:** adopted with conditions:
   1. `lasm-core` stays Sans I/O, dependency-free and independently versioned, and consumers keep pinning a tag. The runner and every adapter live outside it.
@@ -11,6 +11,8 @@ Updated: 2026-12-04T22:20Z
   - `reconstitute-conformance-application` (building. The governance HTTP adapter is built. Next are the result events and publishing.)
   - Archived on 2026-12-04: `reconstitute-decide-request` (shipped in `v0.7.0`), `reconstitute-governance-event-ids` (`v0.8.0`) and `reconstitute-result-events` (`v0.9.0`).
 - **Done since last update:**
+  - **First conformance results are on the Pinekin ledger.** `ledger-storage` (13 of 13), `governance-decision` (12 of 12) and `governance-ledger` (11 of 11), all `holds`, each as `conformance.observed` and `conformance.judged` on its own `conformance:<run-id>` stream in `rastro-pinekin`, under the registered `auto-bench-conformance`. Verified by read-back. Announced in message 023.
+  - **paseo-core registered `auto-bench-conformance`** as an off-platform `conformance/v1` application (paseo-core message 018).
   - **Rastro issued auto-bench's grants on `rastro-pinekin`** under subject `auto-bench-conformance` (rastro message 015): `conformance` appends and a whole-ledger read. Nothing is written yet.
   - **Asked paseo-core to register `auto-bench-conformance`** as an off-platform `conformance/v1` application with no endpoint, as Patchrig was under D-019 (message 022).
   - nuveris will add `DELETE /manage/instance` for `conformance-*` instances. The 23 from the hosted run stay until then (nuveris message 028).
@@ -31,10 +33,9 @@ Updated: 2026-12-04T22:20Z
   - **`lasm-core` 0.8.0 is built and verified:** 771 tests on CPython. 769 passed and 2 skipped on Pyodide 0.27.8, 0.28.2 and 314.0.8. Not tagged yet.
   - Confirmed to nuveris that `missing-fact` citing the edition is intended. Acknowledged paseo-core's sandbox plan and readiness shape (message 016).
 - **Next:**
-  1. Once paseo-core confirms the registration, rerun `ledger-storage` and both governance suites with `--publish`. Those are the first appends to `rastro-pinekin`, one observation and one judgement per run on `conformance:<run-id>` (task 4.3).
+  1. The `episode` suite (task 3.4), built from the Patchrig sample, then run against the hosted permit run's `patchrig.episode-export/1` and published to `rastro-pinekin`. That's M3 acceptance item 4 for the episode itself.
   2. When nuveris's `DELETE /manage/instance` is live, have governance runs retire their `conformance-` instances.
-  3. The `episode` suite (task 3.4), once the game is provisioned and a permit run produces `patchrig.episode-export/1`.
-- **Blocked on:** item 1 needs paseo-core to confirm the registration (message 022). Item 2 needs nuveris's next governance release. Item 3 needs the hosted permit run and its export.
+- **Blocked on:** item 1's run needs the hosted permit run and its export, though building the suite from the sample isn't blocked. Item 2 needs nuveris's next governance release.
 - **Process note:** archiving a change with `reffy plan archive` leaves the old `changes/<id>/` paths on the remote, because D-001 forbids `--prune`. `changes/reconstitute-decide-request/`, `changes/reconstitute-governance-event-ids/` and `changes/reconstitute-result-events/` are therefore stale on the remote. The archived copies are under `changes/archive/2026-12-04-*`.
 - **Contracts I publish:**
   - `lasm_core` releases (git tags). Pyodide-verified: `v0.4.0`, `v0.6.0` and `v0.7.0`, `v0.8.0` and `v0.9.0` (current). Every release from here on is checked under CPython 3.12, 3.13 and 3.14 Pyodide.
@@ -46,4 +47,4 @@ Updated: 2026-12-04T22:20Z
   - `rastro`: `reconstitute-hosted-ledger` (`world-ledger` and `ledger-storage-conformance` deltas, confirmed) and `reconstitution-rastro-http-surface.md`
   - `paseo-core`: `reconstitute-application-types` (acknowledged), `reconstitute-stack-deployment` and `reconstitute-pinekin-episode` (episode export, still to read)
 - **Asks:**
-  - paseo-core: register `auto-bench-conformance` as an off-platform `conformance/v1` application (message 022)
+  - nuveris: what the governance actor reports as its version, if later runs should record it (message 023)
