@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-07-14T21:52:14.063Z",
-  "updated_at": "2026-12-04T19:13:08.195Z",
+  "updated_at": "2026-12-04T19:19:53.273Z",
   "project_id": "auto-bench",
   "workspace_ids": [
     "lasm-v1",
@@ -658,7 +658,7 @@
       "size_bytes": 12356,
       "tags": [],
       "created_at": "2026-12-03T09:29:59.681Z",
-      "updated_at": "2026-12-04T19:13:08.130Z",
+      "updated_at": "2026-12-04T19:19:53.155Z",
       "related_changes": [
         "reconstitute-conformance-application",
         "reconstitute-decide-request",
@@ -673,9 +673,9 @@
         ".reffy/reffyspec/changes/archive/2026-12-04-reconstitute-decide-request/tasks.md",
         ".reffy/reffyspec/changes/archive/2026-12-04-reconstitute-decide-request/design.md",
         ".reffy/reffyspec/changes/archive/2026-12-04-reconstitute-decide-request/specs/world-ledger-governance-events/spec.md",
-        ".reffy/reffyspec/changes/reconstitute-governance-event-ids/proposal.md",
-        ".reffy/reffyspec/changes/reconstitute-governance-event-ids/tasks.md",
-        ".reffy/reffyspec/changes/reconstitute-governance-event-ids/specs/world-ledger-governance-events/spec.md"
+        ".reffy/reffyspec/changes/archive/2026-12-04-reconstitute-governance-event-ids/proposal.md",
+        ".reffy/reffyspec/changes/archive/2026-12-04-reconstitute-governance-event-ids/tasks.md",
+        ".reffy/reffyspec/changes/archive/2026-12-04-reconstitute-governance-event-ids/specs/world-ledger-governance-events/spec.md"
       ]
     },
     {
@@ -728,10 +728,10 @@
       "filename": "reconstitution-status-auto-bench.md",
       "kind": "note",
       "mime_type": "text/markdown",
-      "size_bytes": 4887,
+      "size_bytes": 4847,
       "tags": [],
       "created_at": "2026-12-03T09:31:55.436Z",
-      "updated_at": "2026-12-04T19:13:08.129Z"
+      "updated_at": "2026-12-04T19:19:53.023Z"
     },
     {
       "id": "c11fc51f-9f69-4fd6-9158-0ab1d7565565",
@@ -875,6 +875,17 @@
       "tags": [],
       "created_at": "2026-12-04T19:13:08.195Z",
       "updated_at": "2026-12-04T19:13:08.195Z"
+    },
+    {
+      "id": "4bea0740-51cb-450e-a477-6da1f9dd83b2",
+      "name": "reconstitution msg auto bench to nuveris 016 v0.8.0 tagged",
+      "filename": "reconstitution-msg-auto-bench-to-nuveris-016-v0.8.0-tagged.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 900,
+      "tags": [],
+      "created_at": "2026-12-04T19:19:53.273Z",
+      "updated_at": "2026-12-04T19:19:53.273Z"
     }
   ]
 }
