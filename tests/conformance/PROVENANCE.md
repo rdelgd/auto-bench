@@ -10,8 +10,13 @@ format accepts real input. It is not the `governance-decision` suite,
 which nuveris publishes in its own project.
 
 `governance-decision.json` is Logical Assembly's converted suite
-(`apps/control_plane/tests/test_decisions.py` at `ff18f2c`: 9 cases and 21 steps), copied
-unchanged from `nuveris-v1 / nuveris` at
-`.reffy/artifacts/reconstitution-fixtures-governance-decision.json` on 2026-12-03, as
-validated by nuveris (message 015). The in-process `lasm_core` governance subject must pass
+(`apps/control_plane/tests/test_decisions.py` at `ff18f2c`, plus the Pinekin answer table: 12
+cases and 31 steps), copied unchanged from `nuveris-v1 / nuveris` at
+`.reffy/artifacts/reconstitution-fixtures-governance-decision.json` on 2026-12-04 (nuveris
+messages 016 and 019). The hosted actor passes it 31 of 31.
+
+`governance-ledger.json` is the same project's suite for what governance records
+(`test_ledger_policy.py`, `test_ledger_ids.py`, `test_removal_provenance.py`: 11 cases and 30
+steps), copied unchanged from `.reffy/artifacts/reconstitution-fixtures-governance-ledger.json`
+on 2026-12-04 (nuveris message 018). The hosted actor passes it 30 of 30. The in-process `lasm_core` governance subject must pass
 every case. When nuveris republishes the suite, copy it again; never edit it here.

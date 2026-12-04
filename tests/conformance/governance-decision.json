@@ -8,40 +8,53 @@
     "revision": "ff18f2c"
   },
   "draftNotes": [
-    "Pending, waiting on the format asks in nuveris message 014 (credential, rawBody, subjectState): missing-or-wrong-credential-is-unauthorized (django:GuideChecksTests.test_wrong_or_missing_bearer_returns_401); not-ready-is-unavailable (django:EndpointTests.test_unconfigured_receiver_returns_503); malformed-request-is-invalid (django:EndpointTests.test_malformed_request_returns_400)",
     "Not converted: GuideChecksTests.test_unknown_protocol_returns_422 (the protocol envelope belongs to Paseo's old transport); RecordTests.test_decision_is_recorded and test_unknown_application_is_recorded_without_a_link (covered by the decision.made event and governance.read); EndpointTests.test_only_post_is_allowed (HTTP routing); EndpointTests.test_response_never_contains_a_token (read tokens dropped, D-008); test_decision_views.py (Django pages, front end, D-008)."
   ],
   "deviations": [
     {
       "subject": "django",
       "case": "unknown-and-retired-applications-are-denied",
-      "path": "",
-      "observed": "see reason",
+      "scope": "case",
       "reason": "Django's removed_at becomes the retired lifecycle state delivered by Paseo (D-014)."
     },
     {
       "subject": "django",
       "case": "amended-rule-applies-to-the-next-decision",
-      "path": "",
-      "observed": "see reason",
+      "scope": "case",
       "reason": "Django edits the rule row in place. In the ledger an amendment is a new policy.accepted version."
     },
     {
       "subject": "django",
       "case": "missing-rule-fails-closed",
-      "path": "",
-      "observed": "see reason",
+      "scope": "case",
       "reason": "Django deletes the rule row. Ledger policies can't be deleted, so the case starts with no policy for the action."
     },
     {
       "subject": "django",
       "case": "deny-policy-without-a-reason-is-rejected",
-      "path": "",
-      "observed": "see reason",
+      "scope": "case",
       "reason": "Django stores a blank-reason deny and substitutes the no-rule reason when answering. Governance rejects the policy at acceptance (lasm_core policy.reason_required), which is stricter and keeps the same guarantee: a deny always carries a reason."
     },
     {
       "subject": "django",
+      "case": "missing-or-wrong-credential-is-unauthorized",
+      "scope": "case",
+      "reason": "The bearer is a governance.decide grant credential, not one shared receiver token. The last step shows that the refused attempts didn't store an answer under decision-1."
+    },
+    {
+      "subject": "django",
+      "case": "not-ready-is-unavailable",
+      "scope": "case",
+      "reason": "Django's trigger is a missing CONTROL_PLANE_TOKEN setting. Governance's is the readiness rule in the governance-application spec."
+    },
+    {
+      "subject": "django",
+      "case": "pinekin-permit-answer-table",
+      "scope": "case",
+      "reason": "Django never decided edition-scoped actions. D-012 is new in governance."
+    },
+    {
+      "subject": "django",
       "case": "each-action-is-decided-by-the-policy",
       "step": 0,
       "path": "/decision_id",
@@ -564,6 +577,236 @@
       "subject": "django",
       "case": "repeated-decision-id-returns-the-stored-answer",
       "step": 3,
+      "path": "/policy",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django did not cite."
+    },
+    {
+      "subject": "django",
+      "case": "missing-or-wrong-credential-is-unauthorized",
+      "step": 2,
+      "path": "/decision_id",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "missing-or-wrong-credential-is-unauthorized",
+      "step": 2,
+      "path": "/projection_position",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "missing-or-wrong-credential-is-unauthorized",
+      "step": 2,
+      "path": "/basis",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django records the basis (rule:<action>) but doesn't return it."
+    },
+    {
+      "subject": "django",
+      "case": "missing-or-wrong-credential-is-unauthorized",
+      "step": 2,
+      "path": "/policy",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django did not cite."
+    },
+    {
+      "subject": "django",
+      "case": "pinekin-permit-answer-table",
+      "step": 0,
+      "path": "/decision_id",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "pinekin-permit-answer-table",
+      "step": 0,
+      "path": "/projection_position",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "pinekin-permit-answer-table",
+      "step": 0,
+      "path": "/basis",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django records the basis (rule:<action>) but doesn't return it."
+    },
+    {
+      "subject": "django",
+      "case": "pinekin-permit-answer-table",
+      "step": 0,
+      "path": "/policy",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django did not cite."
+    },
+    {
+      "subject": "django",
+      "case": "pinekin-permit-answer-table",
+      "step": 1,
+      "path": "/decision_id",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "pinekin-permit-answer-table",
+      "step": 1,
+      "path": "/projection_position",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "pinekin-permit-answer-table",
+      "step": 1,
+      "path": "/basis",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django records the basis (rule:<action>) but doesn't return it."
+    },
+    {
+      "subject": "django",
+      "case": "pinekin-permit-answer-table",
+      "step": 1,
+      "path": "/policy",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django did not cite."
+    },
+    {
+      "subject": "django",
+      "case": "pinekin-permit-answer-table",
+      "step": 2,
+      "path": "/decision_id",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "pinekin-permit-answer-table",
+      "step": 2,
+      "path": "/projection_position",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "pinekin-permit-answer-table",
+      "step": 2,
+      "path": "/basis",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django records the basis (rule:<action>) but doesn't return it."
+    },
+    {
+      "subject": "django",
+      "case": "pinekin-permit-answer-table",
+      "step": 2,
+      "path": "/policy",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django did not cite."
+    },
+    {
+      "subject": "django",
+      "case": "pinekin-permit-answer-table",
+      "step": 3,
+      "path": "/decision_id",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "pinekin-permit-answer-table",
+      "step": 3,
+      "path": "/projection_position",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "pinekin-permit-answer-table",
+      "step": 3,
+      "path": "/basis",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django records the basis (rule:<action>) but doesn't return it."
+    },
+    {
+      "subject": "django",
+      "case": "pinekin-permit-answer-table",
+      "step": 4,
+      "path": "/decision_id",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "pinekin-permit-answer-table",
+      "step": 4,
+      "path": "/projection_position",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django's body carries only decision and reason."
+    },
+    {
+      "subject": "django",
+      "case": "pinekin-permit-answer-table",
+      "step": 4,
+      "path": "/basis",
+      "observed": {
+        "$absent": true
+      },
+      "reason": "Django records the basis (rule:<action>) but doesn't return it."
+    },
+    {
+      "subject": "django",
+      "case": "pinekin-permit-answer-table",
+      "step": 4,
       "path": "/policy",
       "observed": {
         "$absent": true
@@ -1430,10 +1673,9 @@
               "accepted": false,
               "findings": [
                 {
-                  "code": "policy.reason_required",
-                  "severity": "error",
-                  "path": "command.reason",
-                  "message": "A deny decision requires a reason."
+                  "$partial": {
+                    "code": "policy.reason_required"
+                  }
                 }
               ]
             }
@@ -1647,6 +1889,143 @@
       ]
     },
     {
+      "id": "missing-or-wrong-credential-is-unauthorized",
+      "description": "A decide call without a valid governance.decide grant is refused and records nothing.",
+      "tags": [
+        "django:GuideChecksTests.test_wrong_or_missing_bearer_returns_401"
+      ],
+      "given": {
+        "events": [
+          {
+            "streamId": "policy:paseo-core.agent.retire",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.agent.retire",
+              "binding": "paseo-core",
+              "action": "agent.retire",
+              "decision": "allow",
+              "acceptedBy": "fixture"
+            }
+          },
+          {
+            "streamId": "policy:paseo-core.workspace.delete",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.workspace.delete",
+              "binding": "paseo-core",
+              "action": "workspace.delete",
+              "decision": "allow",
+              "acceptedBy": "fixture"
+            }
+          },
+          {
+            "streamId": "policy:paseo-core.application.teardown",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.application.teardown",
+              "binding": "paseo-core",
+              "action": "application.teardown",
+              "decision": "deny",
+              "acceptedBy": "fixture",
+              "reason": "Contact roberto@lassembly.com to tear down an application."
+            }
+          }
+        ],
+        "applications": [
+          {
+            "application_id": "app-registered",
+            "state": "active"
+          },
+          {
+            "application_id": "removed-app",
+            "state": "retired"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-1",
+            "application_id": "app-registered",
+            "action": "agent.retire",
+            "resource": {
+              "kind": "agent",
+              "workspace_id": "ws-a",
+              "agent_id": "agent-1"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "credential": "none",
+          "expect": {
+            "outcome": "unauthorized"
+          }
+        },
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-1",
+            "application_id": "app-registered",
+            "action": "agent.retire",
+            "resource": {
+              "kind": "agent",
+              "workspace_id": "ws-a",
+              "agent_id": "agent-1"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "credential": "wrong",
+          "expect": {
+            "outcome": "unauthorized"
+          }
+        },
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-1",
+            "application_id": "app-registered",
+            "action": "agent.retire",
+            "resource": {
+              "kind": "agent",
+              "workspace_id": "ws-a",
+              "agent_id": "agent-1"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "decision_id": "decision-1",
+              "decision": "allow",
+              "basis": "rule",
+              "policy": {
+                "stream_id": "policy:paseo-core.agent.retire",
+                "stream_version": 1
+              },
+              "projection_position": {
+                "$any": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": "malformed-request-is-invalid",
       "description": "A body that isn't JSON, or has an empty decision_id, is invalid and records nothing.",
       "tags": [
@@ -1709,6 +2088,13 @@
       "steps": [
         {
           "call": "decide",
+          "rawBody": "{not json",
+          "expect": {
+            "outcome": "invalid"
+          }
+        },
+        {
+          "call": "decide",
           "input": {
             "decision_id": "",
             "application_id": "app-registered",
@@ -1724,6 +2110,418 @@
           },
           "expect": {
             "outcome": "invalid"
+          }
+        }
+      ]
+    },
+    {
+      "id": "not-ready-is-unavailable",
+      "description": "Before governance is ready (grants applied, projection covering its policy streams), decide is unavailable.",
+      "tags": [
+        "django:EndpointTests.test_unconfigured_receiver_returns_503"
+      ],
+      "given": {
+        "events": [
+          {
+            "streamId": "policy:paseo-core.agent.retire",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.agent.retire",
+              "binding": "paseo-core",
+              "action": "agent.retire",
+              "decision": "allow",
+              "acceptedBy": "fixture"
+            }
+          },
+          {
+            "streamId": "policy:paseo-core.workspace.delete",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.workspace.delete",
+              "binding": "paseo-core",
+              "action": "workspace.delete",
+              "decision": "allow",
+              "acceptedBy": "fixture"
+            }
+          },
+          {
+            "streamId": "policy:paseo-core.application.teardown",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 1,
+            "data": {
+              "policyId": "paseo-core.application.teardown",
+              "binding": "paseo-core",
+              "action": "application.teardown",
+              "decision": "deny",
+              "acceptedBy": "fixture",
+              "reason": "Contact roberto@lassembly.com to tear down an application."
+            }
+          }
+        ],
+        "applications": [
+          {
+            "application_id": "app-registered",
+            "state": "active"
+          },
+          {
+            "application_id": "removed-app",
+            "state": "retired"
+          }
+        ],
+        "subjectState": "not-ready"
+      },
+      "steps": [
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-1",
+            "application_id": "app-registered",
+            "action": "agent.retire",
+            "resource": {
+              "kind": "agent",
+              "workspace_id": "ws-a",
+              "agent_id": "agent-1"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "unavailable"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pinekin-permit-answer-table",
+      "description": "The Pinekin permit policy (D-012): the amended rule in the stall's jurisdiction, the base edition, the contrasting jurisdiction, an uncovered jurisdiction and a missing fact.",
+      "tags": [
+        "policy:reconstitution-pinekin-permit-policy"
+      ],
+      "given": {
+        "events": [
+          {
+            "streamId": "policy:pinekin.permit.issue.pinewick-hollow",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 2,
+            "data": {
+              "policyId": "pinekin.permit.issue.pinewick-hollow",
+              "binding": "pinekin",
+              "action": "permit.issue",
+              "jurisdiction": "pinewick-hollow",
+              "authority": "Pinewick Hollow Market Council",
+              "edition": 1,
+              "validFrom": 0,
+              "terms": {
+                "allowWhen": [
+                  {
+                    "fact": "applicant.trade_token",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "fact": "stall.plots",
+                    "op": "le",
+                    "value": 2
+                  }
+                ],
+                "denyReason": "A stall permit in Pinewick Hollow needs a trade token and at most two plots."
+              },
+              "text": "Any trader holding a token of the Hollow may raise a stall of up to two plots on market ground.",
+              "acceptedBy": "pinekin-game"
+            }
+          },
+          {
+            "streamId": "policy:pinekin.permit.issue.quillmarsh",
+            "streamVersion": 1,
+            "type": "policy.accepted",
+            "schemaVersion": 2,
+            "data": {
+              "policyId": "pinekin.permit.issue.quillmarsh",
+              "binding": "pinekin",
+              "action": "permit.issue",
+              "jurisdiction": "quillmarsh",
+              "authority": "Quillmarsh Moot",
+              "edition": 1,
+              "validFrom": 0,
+              "terms": {
+                "allowWhen": [
+                  {
+                    "fact": "applicant.trade_token",
+                    "op": "eq",
+                    "value": true
+                  }
+                ],
+                "denyReason": "A stall permit in Quillmarsh needs a trade token."
+              },
+              "text": "The Moot grants stall rights to any token-holder, whatever the stall's size.",
+              "acceptedBy": "pinekin-game"
+            }
+          },
+          {
+            "streamId": "policy:pinekin.permit.issue.pinewick-hollow",
+            "streamVersion": 2,
+            "type": "policy.accepted",
+            "schemaVersion": 2,
+            "data": {
+              "policyId": "pinekin.permit.issue.pinewick-hollow",
+              "binding": "pinekin",
+              "action": "permit.issue",
+              "jurisdiction": "pinewick-hollow",
+              "authority": "Pinewick Hollow Market Council",
+              "edition": 2,
+              "validFrom": 40,
+              "terms": {
+                "allowWhen": [
+                  {
+                    "fact": "applicant.trade_token",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "fact": "stall.plots",
+                    "op": "le",
+                    "value": 2
+                  },
+                  {
+                    "fact": "applicant.hearth_inspected",
+                    "op": "eq",
+                    "value": true
+                  }
+                ],
+                "denyReason": "Since the Hearth Decree, a Pinewick Hollow stall also needs a hearth inspection."
+              },
+              "text": "Following the chandlery fire, no stall shall be raised in the Hollow until its hearth has been inspected by the warden.",
+              "acceptedBy": "pinekin-game",
+              "supersedes": 1
+            }
+          }
+        ],
+        "applications": [
+          {
+            "application_id": "pinekin-game",
+            "state": "active"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "permit-1",
+            "application_id": "pinekin-game",
+            "action": "pinekin.permit.issue",
+            "resource": {
+              "jurisdiction": "pinewick-hollow",
+              "world_tick": 42,
+              "facts": {
+                "applicant.trade_token": true,
+                "applicant.hearth_inspected": false,
+                "stall.plots": 2
+              }
+            },
+            "cited_policy": {
+              "stream_id": "policy:pinekin.permit.issue.pinewick-hollow",
+              "stream_version": 1
+            },
+            "requested_by": "game",
+            "trace_id": "trace-permit-1",
+            "requested_at": "2026-12-03T00:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "decision_id": "permit-1",
+              "decision": "deny",
+              "basis": "rule",
+              "reason": "Since the Hearth Decree, a Pinewick Hollow stall also needs a hearth inspection.",
+              "policy": {
+                "stream_id": "policy:pinekin.permit.issue.pinewick-hollow",
+                "stream_version": 2
+              },
+              "stale": true,
+              "projection_position": {
+                "$any": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "permit-2",
+            "application_id": "pinekin-game",
+            "action": "pinekin.permit.issue",
+            "resource": {
+              "jurisdiction": "pinewick-hollow",
+              "world_tick": 35,
+              "facts": {
+                "applicant.trade_token": true,
+                "applicant.hearth_inspected": false,
+                "stall.plots": 2
+              }
+            },
+            "cited_policy": {
+              "stream_id": "policy:pinekin.permit.issue.pinewick-hollow",
+              "stream_version": 1
+            },
+            "requested_by": "game",
+            "trace_id": "trace-permit-2",
+            "requested_at": "2026-12-03T00:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "decision_id": "permit-2",
+              "decision": "allow",
+              "basis": "rule",
+              "policy": {
+                "stream_id": "policy:pinekin.permit.issue.pinewick-hollow",
+                "stream_version": 1
+              },
+              "stale": false,
+              "projection_position": {
+                "$any": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "permit-3",
+            "application_id": "pinekin-game",
+            "action": "pinekin.permit.issue",
+            "resource": {
+              "jurisdiction": "quillmarsh",
+              "world_tick": 42,
+              "facts": {
+                "applicant.trade_token": true,
+                "applicant.hearth_inspected": false,
+                "stall.plots": 2
+              }
+            },
+            "cited_policy": {
+              "stream_id": "policy:pinekin.permit.issue.pinewick-hollow",
+              "stream_version": 1
+            },
+            "requested_by": "game",
+            "trace_id": "trace-permit-3",
+            "requested_at": "2026-12-03T00:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "decision_id": "permit-3",
+              "decision": "allow",
+              "basis": "rule",
+              "policy": {
+                "stream_id": "policy:pinekin.permit.issue.quillmarsh",
+                "stream_version": 1
+              },
+              "stale": true,
+              "projection_position": {
+                "$any": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "permit-4",
+            "application_id": "pinekin-game",
+            "action": "pinekin.permit.issue",
+            "resource": {
+              "jurisdiction": "lowfen",
+              "world_tick": 42,
+              "facts": {
+                "applicant.trade_token": true,
+                "applicant.hearth_inspected": false,
+                "stall.plots": 2
+              }
+            },
+            "cited_policy": {
+              "stream_id": "policy:pinekin.permit.issue.pinewick-hollow",
+              "stream_version": 1
+            },
+            "requested_by": "game",
+            "trace_id": "trace-permit-4",
+            "requested_at": "2026-12-03T00:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "decision_id": "permit-4",
+              "decision": "deny",
+              "basis": "no-rule",
+              "reason": "No pinekin permit.issue policy is in force for lowfen at tick 42.",
+              "stale": true,
+              "projection_position": {
+                "$any": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "permit-5",
+            "application_id": "pinekin-game",
+            "action": "pinekin.permit.issue",
+            "resource": {
+              "jurisdiction": "pinewick-hollow",
+              "world_tick": 42,
+              "facts": {
+                "applicant.trade_token": true,
+                "stall.plots": 2
+              }
+            },
+            "cited_policy": {
+              "stream_id": "policy:pinekin.permit.issue.pinewick-hollow",
+              "stream_version": 1
+            },
+            "requested_by": "game",
+            "trace_id": "trace-permit-5",
+            "requested_at": "2026-12-03T00:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "decision_id": "permit-5",
+              "decision": "deny",
+              "basis": "missing-fact",
+              "reason": "The request is missing the fact applicant.hearth_inspected.",
+              "policy": {
+                "stream_id": "policy:pinekin.permit.issue.pinewick-hollow",
+                "stream_version": 2
+              },
+              "stale": true,
+              "projection_position": {
+                "$any": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
           }
         }
       ]

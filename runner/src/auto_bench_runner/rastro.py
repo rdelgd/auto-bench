@@ -6,12 +6,9 @@ routes, and HTTP statuses map to the fixture outcome classes as rastro specified
 
 from __future__ import annotations
 
-import json
 import threading
 import time
-import urllib.error
 import urllib.parse
-import urllib.request
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any, cast
 
@@ -27,6 +24,8 @@ from lasm_core.conformance_fixtures import (
     schedule_plan,
 )
 
+from . import http
+
 OUTCOMES: Mapping[int, Outcome] = {
     200: "ok",
     400: "invalid",
@@ -39,8 +38,6 @@ OUTCOMES: Mapping[int, Outcome] = {
     429: "unavailable",
     503: "unavailable",
 }
-# A bearer the ledger never issued, for the fixture credential "wrong".
-WRONG_CREDENTIAL = "conformance-credential-never-issued"
 _READ_CALLS = ("read-stream", "read-global")
 
 
@@ -65,37 +62,13 @@ class RastroLedger:
         if name == "none":
             return None
         if name == "wrong":
-            return WRONG_CREDENTIAL
+            return http.WRONG_CREDENTIAL
         if name not in self.credentials:
             raise ValueError(f"No credential configured for fixture principal {name!r}.")
         return self.credentials[name]
 
     def request(self, method: str, path: str, credential: str, body: object = None) -> Observation:
-        data = None if body is None else json.dumps(body).encode("utf-8")
-        request = urllib.request.Request(self.endpoint + path, data=data, method=method)
-        if data is not None:
-            request.add_header("Content-Type", "application/json")
-        bearer = self._bearer(credential)
-        if bearer is not None:
-            request.add_header("Authorization", f"Bearer {bearer}")
-        try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
-                status, payload = response.status, response.read()
-        except urllib.error.HTTPError as error:
-            status, payload = error.code, error.read()
-        except (urllib.error.URLError, TimeoutError, ConnectionError):
-            return {"outcome": "unavailable"}
-        outcome = OUTCOMES.get(status)
-        if outcome is None:
-            # A status outside rastro's table is a defect in the subject, never a pass.
-            return {"outcome": "unavailable", "body": {"unexpectedStatus": status}}
-        observation: Observation = {"outcome": outcome}
-        if payload:
-            try:
-                observation["body"] = json.loads(payload)
-            except ValueError:
-                observation["body"] = {"unparseableBody": payload.decode("utf-8", "replace")}
-        return observation
+        return http.call(self.endpoint + path, method, self._bearer(credential), OUTCOMES, body, timeout=self.timeout)
 
     def __call__(self, call: FixtureCall) -> Observation:
         name = call["call"]

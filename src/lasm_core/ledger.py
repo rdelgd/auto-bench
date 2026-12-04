@@ -143,6 +143,26 @@ def application_stream_id(application_id: str) -> str:
     return f"application:{application_id}"
 
 
+# Governance's ledger event ids (D-016): readable keys, deterministic from what the event
+# records. They are safe without secrecy because rastro scopes event ids to the stream and only
+# governance holds append grants for these event types on policy and application streams.
+
+
+def policy_event_id(policy_id: str, stream_version: int) -> str:
+    """``policy:<policyId>:<streamVersion>``, for the ``policy.accepted`` at that stream version."""
+    return f"policy:{policy_id}:{stream_version}"
+
+
+def decision_event_id(decision_id: str) -> str:
+    """``decision:<decisionId>``; a repeated decision id is the same event, recorded once."""
+    return f"decision:{decision_id}"
+
+
+def removal_event_id(application_id: str, lifecycle_revision: int) -> str:
+    """``removal:<applicationId>:<revision>``, for the lifecycle revision that retired the application."""
+    return f"removal:{application_id}:{lifecycle_revision}"
+
+
 def _is_version(value: object) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 

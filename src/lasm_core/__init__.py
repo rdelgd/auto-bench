@@ -86,9 +86,12 @@ from .ledger import (
     decide_policy,
     decide_policy_edition,
     decide_request,
+    decision_event_id,
+    policy_event_id,
     policy_stream_id,
     project_decision_rules,
     project_policy_editions,
+    removal_event_id,
     validate_ledger_event_data,
 )
 from .lasm import (
@@ -182,7 +185,7 @@ from .verdict import (
 )
 from .weight_patch import WeightPatchDescriptor
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 __all__ = [
     "AGENTIC_EVENT_TYPES",
@@ -314,6 +317,7 @@ __all__ = [
     "decide_policy",
     "decide_policy_edition",
     "decide_request",
+    "decision_event_id",
     "decode_document",
     "encode_document",
     "evaluate_conformance",
@@ -322,10 +326,12 @@ __all__ = [
     "logical_assembly_entry_ids",
     "mcp_primitives",
     "normalize_trace",
+    "policy_event_id",
     "policy_stream_id",
     "project_decision_rules",
     "project_policy_editions",
     "project_verdicts",
+    "removal_event_id",
     "trace_evidence_ref",
     "validate_actor_observation",
     "validate_conformance_case",

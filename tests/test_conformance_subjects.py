@@ -13,6 +13,7 @@ from lasm_core import conformance_fixtures as cf
 from lasm_core.conformance_subjects import InProcessGovernance
 
 SUITE = json.loads((Path(__file__).parent / "conformance" / "governance-decision.json").read_text(encoding="utf-8"))
+LEDGER_SUITE = json.loads((Path(__file__).parent / "conformance" / "governance-ledger.json").read_text(encoding="utf-8"))
 GIVEN = SUITE["cases"][0]["given"]
 RETIRE = {
     "decision_id": "decision-9",
@@ -31,22 +32,44 @@ def _run(document: dict[str, Any], subject: str = "lasm-core") -> dict[str, cf.C
 
 def test_the_converted_django_suite_passes_in_process() -> None:
     results = _run(SUITE)
-    assert len(results) == 9
+    assert len(results) == 12
     assert {case: result["result"] for case, result in results.items() if result["result"] != "pass"} == {}
 
 
-def test_behavioral_deviations_as_case_scope_make_cases_not_applicable() -> None:
-    """The form proposed to nuveris for its five path-"" deviations."""
-    document = copy.deepcopy(SUITE)
-    for deviation in document["deviations"]:
-        if deviation["path"] == "":
-            deviation["scope"] = "case"
-            del deviation["path"], deviation["observed"]
-    behavioral = {d["case"] for d in document["deviations"] if d.get("scope") == "case"}
-    results = _run(document, "django")
-    assert behavioral and {case for case, result in results.items() if result["result"] == "not-applicable"} == behavioral
-    assert results[next(iter(behavioral))]["deviationsApplied"][0].startswith("case: ")
-    assert all(result["result"] == "pass" for result in _run(document).values())
+def test_case_scope_deviations_make_cases_not_applicable_for_django() -> None:
+    behavioral = {d["case"] for d in SUITE["deviations"] if d.get("scope") == "case"}
+    results = _run(SUITE, "django")
+    assert len(behavioral) == 7
+    assert {case for case, result in results.items() if result["result"] == "not-applicable"} == behavioral
+    assert all(result["deviationsApplied"][0].startswith("case: ") for case, result in results.items() if case in behavioral)
+
+
+def test_the_governance_ledger_suite_passes_in_process() -> None:
+    results = _run(LEDGER_SUITE)
+    assert len(results) == 11
+    assert {case: result["result"] for case, result in results.items() if result["result"] != "pass"} == {}
+
+
+def test_lifecycle_revisions_and_removal_provenance() -> None:
+    governance = InProcessGovernance({"applications": [{"application_id": "app", "state": "active"}]})
+    retire = {"application_id": "app", "application_type": "micro-agent", "status": "retired", "revision": 2, "removed_at": "2026-12-04T00:00:00Z", "approval": {"decision_id": "d-1", "bypassed": "yes"}}
+
+    def put(body: dict[str, Any]) -> str:
+        return governance({"step": 0, "call": "put-application", "input": body})["outcome"]
+
+    assert put(retire) == "ok"
+    assert put(retire) == "ok"
+    assert put({**retire, "removed_by": "someone"}) == "conflict"
+    assert put({**retire, "revision": 1}) == "conflict"
+    assert put({**retire, "status": "gone"}) == "invalid"
+    assert put({**retire, "revision": 3, "removed_at": None}) == "invalid"
+    (removed,) = governance.outbox["application:app"]
+    assert removed["event_id"] == "removal:app:2"
+    assert removed["data"] == {"inline": {"applicationId": "app", "removedAt": "2026-12-04T00:00:00Z", "registered": True, "approval": {"decisionId": "d-1"}}}
+    decided = governance({"step": 0, "call": "decide", "input": {**RETIRE, "application_id": "app"}})
+    assert decided["body"]["basis"] == "unknown-application"  # type: ignore[index, call-overload]
+    assert put({"application_id": "new", "status": "registered", "revision": 1}) == "ok"
+    assert governance({"step": 0, "call": "decide", "input": {**RETIRE, "application_id": "new", "decision_id": "decision-10"}})["body"]["basis"] == "no-rule"  # type: ignore[index, call-overload]
 
 
 def _case(case_id: str, *steps: dict[str, Any], **given: Any) -> dict[str, Any]:
@@ -116,7 +139,9 @@ def test_governance_ledger_is_a_suite() -> None:
     assert cf.validate_fixture_file(document)["findings"] == []
 
 
-def test_read_rules_is_unsupported_until_the_api_defines_it() -> None:
+def test_read_rules_is_no_longer_a_governance_decision_call() -> None:
+    document = {**PENDING, "cases": [_case("x", {"call": "read-rules", "input": {}, "expect": {"outcome": "ok"}})]}
+    assert [item["code"] for item in cf.validate_fixture_file(document)["findings"]] == ["fixture.unknown_call"]
     assert InProcessGovernance(GIVEN)({"step": 0, "call": "read-rules", "input": {}}) == {"outcome": "unsupported"}
 
 

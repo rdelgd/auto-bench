@@ -52,6 +52,9 @@ def test_corpus_covers_every_public_behavioral_export() -> None:
         "decide_policy_edition",
         "decide_request",
         "project_policy_editions",
+        "decision_event_id",
+        "policy_event_id",
+        "removal_event_id",
     }
     assert public_callables - interchange - post_migration == {function.__name__ for function in FUNCTIONS.values()}
 

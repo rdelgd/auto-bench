@@ -116,7 +116,7 @@ print(evaluation["conformant"])
 
 Records are plain dictionaries with the same camelCase keys as the JSON contract. Other languages exchange version 1 documents (`{"schemaVersion": 1, "kind": ..., "value": ...}`) through an adapter; `decode_document` and `encode_document` validate them without I/O.
 
-Ledger adapters pin a release tag as a git dependency, for example `lasm-core @ git+ssh://git@github.com/rdelgd/auto-bench.git@v0.7.0`.
+Ledger adapters pin a release tag as a git dependency, for example `lasm-core @ git+ssh://git@github.com/rdelgd/auto-bench.git@v0.8.0`.
 
 `lasm-core` replaced the private npm package `@lasm/core` without a compatibility wrapper. See the [migration guide](docs/migrating-from-npm.md) and the [API inventory](docs/api-inventory.md). The TypeScript implementation is retained in version control history, and its recorded outputs remain the [regression corpus](tests/corpus/PROVENANCE.md).
 

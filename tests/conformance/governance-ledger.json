@@ -1,0 +1,952 @@
+{
+  "format": "lasm-conformance-fixtures",
+  "formatVersion": 1,
+  "suite": "governance-ledger",
+  "source": {
+    "project": "nuveris",
+    "module": "apps/control_plane/tests/test_ledger_policy.py, test_ledger_ids.py, test_removal_provenance.py, test_decisions.py",
+    "revision": "ff18f2c"
+  },
+  "draftNotes": [
+    "Uses two additions not yet in the format: the put-application call (paseo-core's management channel, D-014) and the conflict outcome (an older or conflicting revision, 409). See nuveris message 018.",
+    "read-stream returns what governance recorded on a stream, in Rastro's stream-read shape. Events are matched with $partial, because stream_version and global_position depend on delivery to Rastro.",
+    "Event ids are the readable keys of D-016.",
+    "Not converted: seed, backfill and verify commands; admin add and delete rules; the namespace configuration check; both id schemes; pre-claimed readable ids. These are Django-adapter machinery that the actor doesn't have. D-016 replaces the namespace scheme. Projection catch-up from Rastro's global log (findings leave rules unchanged; foreign events stepped over) is not built: governance is the only policy writer. 'Rastro down changes nothing' is replaced by D-004: governance records locally and delivers later. Unregistered removals: under D-014 Paseo delivers lifecycle for every application it provisions, so there's no 404 path. Staff list badges stay with the front end (D-008)."
+  ],
+  "cases": [
+    {
+      "id": "accepted-policies-are-recorded-in-order",
+      "description": "Each accepted policy is recorded on its policy stream, in order, with ids policy:<policy id>:<version>.",
+      "tags": [
+        "django:PolicyAdminTests.test_a_change_is_appended_then_projected"
+      ],
+      "given": {
+        "events": [],
+        "applications": [
+          {
+            "application_id": "app-registered",
+            "state": "active"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "call": "accept-policy",
+          "input": {
+            "policy_id": "paseo-core.agent.retire",
+            "binding": "paseo-core",
+            "action": "agent.retire",
+            "decision": "allow",
+            "accepted_by": "fixture"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "accepted": true,
+              "stream_id": "policy:paseo-core.agent.retire",
+              "stream_version": 1
+            }
+          }
+        },
+        {
+          "call": "accept-policy",
+          "input": {
+            "policy_id": "paseo-core.agent.retire",
+            "binding": "paseo-core",
+            "action": "agent.retire",
+            "decision": "deny",
+            "accepted_by": "fixture",
+            "reason": "No."
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "accepted": true,
+              "stream_id": "policy:paseo-core.agent.retire",
+              "stream_version": 2
+            }
+          }
+        },
+        {
+          "call": "read-stream",
+          "input": {
+            "stream_id": "policy:paseo-core.agent.retire"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "events": [
+                {
+                  "$partial": {
+                    "event_id": "policy:paseo-core.agent.retire:1",
+                    "stream_id": "policy:paseo-core.agent.retire",
+                    "type": "policy.accepted",
+                    "schema_version": 1,
+                    "data": {
+                      "inline": {
+                        "policyId": "paseo-core.agent.retire",
+                        "binding": "paseo-core",
+                        "action": "agent.retire",
+                        "decision": "allow",
+                        "acceptedBy": "fixture"
+                      }
+                    }
+                  }
+                },
+                {
+                  "$partial": {
+                    "event_id": "policy:paseo-core.agent.retire:2",
+                    "stream_id": "policy:paseo-core.agent.retire",
+                    "type": "policy.accepted",
+                    "schema_version": 1,
+                    "data": {
+                      "inline": {
+                        "policyId": "paseo-core.agent.retire",
+                        "binding": "paseo-core",
+                        "action": "agent.retire",
+                        "decision": "deny",
+                        "acceptedBy": "fixture",
+                        "reason": "No."
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "refused-policy-records-nothing",
+      "description": "A deny without a reason is refused, and nothing is recorded.",
+      "tags": [
+        "django:PolicyAdminTests.test_a_deny_without_reason_is_refused"
+      ],
+      "given": {
+        "events": [],
+        "applications": [
+          {
+            "application_id": "app-registered",
+            "state": "active"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "call": "accept-policy",
+          "input": {
+            "policy_id": "paseo-core.agent.retire",
+            "binding": "paseo-core",
+            "action": "agent.retire",
+            "decision": "deny",
+            "accepted_by": "fixture",
+            "reason": " "
+          },
+          "expect": {
+            "outcome": "invalid"
+          }
+        },
+        {
+          "call": "read-stream",
+          "input": {
+            "stream_id": "policy:paseo-core.agent.retire"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "events": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "decision-is-recorded",
+      "description": "A decision is recorded as decision.made on the requesting application's stream, citing its policy.",
+      "tags": [
+        "django:RecordTests.test_decision_is_recorded"
+      ],
+      "given": {
+        "events": [],
+        "applications": [
+          {
+            "application_id": "app-registered",
+            "state": "active"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "call": "accept-policy",
+          "input": {
+            "policy_id": "paseo-core.agent.retire",
+            "binding": "paseo-core",
+            "action": "agent.retire",
+            "decision": "allow",
+            "accepted_by": "fixture"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "accepted": true,
+              "stream_id": "policy:paseo-core.agent.retire",
+              "stream_version": 1
+            }
+          }
+        },
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-7",
+            "application_id": "app-registered",
+            "action": "agent.retire",
+            "resource": {
+              "kind": "agent",
+              "workspace_id": "ws-a",
+              "agent_id": "agent-1"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok"
+          }
+        },
+        {
+          "call": "read-stream",
+          "input": {
+            "stream_id": "application:app-registered"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "events": [
+                {
+                  "$partial": {
+                    "event_id": "decision:decision-7",
+                    "stream_id": "application:app-registered",
+                    "type": "decision.made",
+                    "schema_version": 1,
+                    "data": {
+                      "inline": {
+                        "decisionId": "decision-7",
+                        "applicationId": "app-registered",
+                        "action": "agent.retire",
+                        "resource": {
+                          "kind": "agent",
+                          "workspace_id": "ws-a",
+                          "agent_id": "agent-1"
+                        },
+                        "requestedBy": "owner",
+                        "requestedAt": "2026-10-18T18:00:00.000Z",
+                        "decision": "allow",
+                        "basis": "rule",
+                        "traceId": "trace-1",
+                        "policy": {
+                          "streamId": "policy:paseo-core.agent.retire",
+                          "streamVersion": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "repeated-decision-is-recorded-once",
+      "description": "Answering the same decision_id again records nothing new.",
+      "tags": [
+        "django:RecordTests.test_repeated_decision_id_returns_the_stored_answer"
+      ],
+      "given": {
+        "events": [],
+        "applications": [
+          {
+            "application_id": "app-registered",
+            "state": "active"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "call": "accept-policy",
+          "input": {
+            "policy_id": "paseo-core.agent.retire",
+            "binding": "paseo-core",
+            "action": "agent.retire",
+            "decision": "allow",
+            "accepted_by": "fixture"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "accepted": true,
+              "stream_id": "policy:paseo-core.agent.retire",
+              "stream_version": 1
+            }
+          }
+        },
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-1",
+            "application_id": "app-registered",
+            "action": "agent.retire",
+            "resource": {
+              "kind": "agent",
+              "workspace_id": "ws-a",
+              "agent_id": "agent-1"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok"
+          }
+        },
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-1",
+            "application_id": "app-registered",
+            "action": "agent.retire",
+            "resource": {
+              "kind": "agent",
+              "workspace_id": "ws-a",
+              "agent_id": "agent-1"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok"
+          }
+        },
+        {
+          "call": "read-stream",
+          "input": {
+            "stream_id": "application:app-registered"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "events": [
+                {
+                  "$partial": {
+                    "event_id": "decision:decision-1",
+                    "stream_id": "application:app-registered",
+                    "type": "decision.made",
+                    "schema_version": 1,
+                    "data": {
+                      "inline": {
+                        "decisionId": "decision-1",
+                        "applicationId": "app-registered",
+                        "action": "agent.retire",
+                        "resource": {
+                          "kind": "agent",
+                          "workspace_id": "ws-a",
+                          "agent_id": "agent-1"
+                        },
+                        "requestedBy": "owner",
+                        "requestedAt": "2026-10-18T18:00:00.000Z",
+                        "decision": "allow",
+                        "basis": "rule",
+                        "traceId": "trace-1",
+                        "policy": {
+                          "streamId": "policy:paseo-core.agent.retire",
+                          "streamVersion": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown-application-decision-is-recorded",
+      "description": "A deny for an unknown application is still recorded, on that application id's stream.",
+      "tags": [
+        "django:RecordTests.test_unknown_application_is_recorded_without_a_link"
+      ],
+      "given": {
+        "events": [],
+        "applications": [
+          {
+            "application_id": "app-registered",
+            "state": "active"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-1",
+            "application_id": "never-registered",
+            "action": "agent.retire",
+            "resource": {
+              "kind": "agent",
+              "workspace_id": "ws-a",
+              "agent_id": "agent-1"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok"
+          }
+        },
+        {
+          "call": "read-stream",
+          "input": {
+            "stream_id": "application:never-registered"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "events": [
+                {
+                  "$partial": {
+                    "event_id": "decision:decision-1",
+                    "stream_id": "application:never-registered",
+                    "type": "decision.made",
+                    "schema_version": 1,
+                    "data": {
+                      "inline": {
+                        "decisionId": "decision-1",
+                        "applicationId": "never-registered",
+                        "action": "agent.retire",
+                        "resource": {
+                          "kind": "agent",
+                          "workspace_id": "ws-a",
+                          "agent_id": "agent-1"
+                        },
+                        "requestedBy": "owner",
+                        "requestedAt": "2026-10-18T18:00:00.000Z",
+                        "decision": "deny",
+                        "basis": "unknown-application",
+                        "traceId": "trace-1",
+                        "reason": "Application is not registered with the control plane."
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "removal-cites-the-decision-that-allowed-it",
+      "description": "A retirement approved by a decision is recorded as application.removed citing that decision.",
+      "tags": [
+        "django:RemovalProvenanceTests.test_removal_is_matched_to_the_decision_that_allowed_it"
+      ],
+      "given": {
+        "events": [],
+        "applications": [
+          {
+            "application_id": "app-registered",
+            "state": "active"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "call": "accept-policy",
+          "input": {
+            "policy_id": "paseo-core.agent.retire",
+            "binding": "paseo-core",
+            "action": "agent.retire",
+            "decision": "allow",
+            "accepted_by": "fixture"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "accepted": true,
+              "stream_id": "policy:paseo-core.agent.retire",
+              "stream_version": 1
+            }
+          }
+        },
+        {
+          "call": "decide",
+          "input": {
+            "decision_id": "decision-1",
+            "application_id": "app-registered",
+            "action": "agent.retire",
+            "resource": {
+              "kind": "agent",
+              "workspace_id": "ws-a",
+              "agent_id": "agent-1"
+            },
+            "requested_by": "owner",
+            "trace_id": "trace-1",
+            "requested_at": "2026-10-18T18:00:00.000Z"
+          },
+          "expect": {
+            "outcome": "ok"
+          }
+        },
+        {
+          "call": "put-application",
+          "input": {
+            "application_id": "app-registered",
+            "application_type": "micro-agent",
+            "status": "retired",
+            "revision": 2,
+            "removed_at": "2026-10-18T19:00:00.000Z",
+            "removed_by": "owner",
+            "approval": {
+              "decision_id": "decision-1"
+            }
+          },
+          "expect": {
+            "outcome": "ok"
+          }
+        },
+        {
+          "call": "read-stream",
+          "input": {
+            "stream_id": "application:app-registered"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "events": [
+                {
+                  "$partial": {
+                    "event_id": "decision:decision-1",
+                    "stream_id": "application:app-registered",
+                    "type": "decision.made",
+                    "schema_version": 1,
+                    "data": {
+                      "inline": {
+                        "decisionId": "decision-1",
+                        "applicationId": "app-registered",
+                        "action": "agent.retire",
+                        "resource": {
+                          "kind": "agent",
+                          "workspace_id": "ws-a",
+                          "agent_id": "agent-1"
+                        },
+                        "requestedBy": "owner",
+                        "requestedAt": "2026-10-18T18:00:00.000Z",
+                        "decision": "allow",
+                        "basis": "rule",
+                        "traceId": "trace-1",
+                        "policy": {
+                          "streamId": "policy:paseo-core.agent.retire",
+                          "streamVersion": 1
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "$partial": {
+                    "event_id": "removal:app-registered:2",
+                    "stream_id": "application:app-registered",
+                    "type": "application.removed",
+                    "schema_version": 1,
+                    "data": {
+                      "inline": {
+                        "applicationId": "app-registered",
+                        "removedAt": "2026-10-18T19:00:00.000Z",
+                        "registered": true,
+                        "removedBy": "owner",
+                        "approval": {
+                          "decisionId": "decision-1"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "break-glass-removal-is-recorded",
+      "description": "An operator removal that bypassed the control plane is recorded with bypassed: true.",
+      "tags": [
+        "django:RemovalProvenanceTests.test_break_glass_removal_is_flagged"
+      ],
+      "given": {
+        "events": [],
+        "applications": [
+          {
+            "application_id": "app-registered",
+            "state": "active"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "call": "put-application",
+          "input": {
+            "application_id": "app-registered",
+            "application_type": "micro-agent",
+            "status": "retired",
+            "revision": 2,
+            "removed_at": "2026-10-18T19:00:00.000Z",
+            "removed_by": "operator",
+            "approval": {
+              "bypassed": true
+            }
+          },
+          "expect": {
+            "outcome": "ok"
+          }
+        },
+        {
+          "call": "read-stream",
+          "input": {
+            "stream_id": "application:app-registered"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "events": [
+                {
+                  "$partial": {
+                    "event_id": "removal:app-registered:2",
+                    "stream_id": "application:app-registered",
+                    "type": "application.removed",
+                    "schema_version": 1,
+                    "data": {
+                      "inline": {
+                        "applicationId": "app-registered",
+                        "removedAt": "2026-10-18T19:00:00.000Z",
+                        "registered": true,
+                        "removedBy": "operator",
+                        "approval": {
+                          "bypassed": true
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "removal-with-approvals-off-is-recorded",
+      "description": "A removal made while approvals were off is recorded with required: false.",
+      "tags": [
+        "django:RemovalProvenanceTests.test_approvals_off"
+      ],
+      "given": {
+        "events": [],
+        "applications": [
+          {
+            "application_id": "app-registered",
+            "state": "active"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "call": "put-application",
+          "input": {
+            "application_id": "app-registered",
+            "application_type": "micro-agent",
+            "status": "retired",
+            "revision": 2,
+            "removed_at": "2026-10-18T19:00:00.000Z",
+            "removed_by": "owner",
+            "approval": {
+              "required": false
+            }
+          },
+          "expect": {
+            "outcome": "ok"
+          }
+        },
+        {
+          "call": "read-stream",
+          "input": {
+            "stream_id": "application:app-registered"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "events": [
+                {
+                  "$partial": {
+                    "event_id": "removal:app-registered:2",
+                    "stream_id": "application:app-registered",
+                    "type": "application.removed",
+                    "schema_version": 1,
+                    "data": {
+                      "inline": {
+                        "applicationId": "app-registered",
+                        "removedAt": "2026-10-18T19:00:00.000Z",
+                        "registered": true,
+                        "removedBy": "owner",
+                        "approval": {
+                          "required": false
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "malformed-provenance-never-fails-the-removal",
+      "description": "A removal with malformed removed_by and approval is still recorded, without those fields.",
+      "tags": [
+        "django:RemovalProvenanceTests.test_malformed_fields_never_fail_the_removal"
+      ],
+      "given": {
+        "events": [],
+        "applications": [
+          {
+            "application_id": "app-registered",
+            "state": "active"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "call": "put-application",
+          "input": {
+            "application_id": "app-registered",
+            "application_type": "micro-agent",
+            "status": "retired",
+            "revision": 2,
+            "removed_at": "2026-10-18T19:00:00.000Z",
+            "removed_by": [
+              "owner"
+            ],
+            "approval": "bypassed"
+          },
+          "expect": {
+            "outcome": "ok"
+          }
+        },
+        {
+          "call": "read-stream",
+          "input": {
+            "stream_id": "application:app-registered"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "events": [
+                {
+                  "$partial": {
+                    "event_id": "removal:app-registered:2",
+                    "stream_id": "application:app-registered",
+                    "type": "application.removed",
+                    "schema_version": 1,
+                    "data": {
+                      "inline": {
+                        "applicationId": "app-registered",
+                        "removedAt": "2026-10-18T19:00:00.000Z",
+                        "registered": true
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "retried-removal-is-recorded-once",
+      "description": "Delivering the same retirement revision again records nothing new.",
+      "tags": [
+        "django:UnregisteredRemovalTests.test_retried_delivery_keeps_one_record"
+      ],
+      "given": {
+        "events": [],
+        "applications": [
+          {
+            "application_id": "app-registered",
+            "state": "active"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "call": "put-application",
+          "input": {
+            "application_id": "app-registered",
+            "application_type": "micro-agent",
+            "status": "retired",
+            "revision": 2,
+            "removed_at": "2026-10-18T19:00:00.000Z",
+            "removed_by": "owner",
+            "approval": {
+              "required": false
+            }
+          },
+          "expect": {
+            "outcome": "ok"
+          }
+        },
+        {
+          "call": "put-application",
+          "input": {
+            "application_id": "app-registered",
+            "application_type": "micro-agent",
+            "status": "retired",
+            "revision": 2,
+            "removed_at": "2026-10-18T19:00:00.000Z",
+            "removed_by": "owner",
+            "approval": {
+              "required": false
+            }
+          },
+          "expect": {
+            "outcome": "ok"
+          }
+        },
+        {
+          "call": "read-stream",
+          "input": {
+            "stream_id": "application:app-registered"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "events": [
+                {
+                  "$partial": {
+                    "event_id": "removal:app-registered:2",
+                    "stream_id": "application:app-registered",
+                    "type": "application.removed",
+                    "schema_version": 1,
+                    "data": {
+                      "inline": {
+                        "applicationId": "app-registered",
+                        "removedAt": "2026-10-18T19:00:00.000Z",
+                        "registered": true,
+                        "removedBy": "owner",
+                        "approval": {
+                          "required": false
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "stale-lifecycle-revision-changes-nothing",
+      "description": "After a retirement, an older revision is a conflict, and the recorded provenance is unchanged.",
+      "tags": [
+        "django:RemovalProvenanceTests.test_ignored_removals_do_not_change_provenance"
+      ],
+      "given": {
+        "events": [],
+        "applications": [
+          {
+            "application_id": "app-registered",
+            "state": "active"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "call": "put-application",
+          "input": {
+            "application_id": "app-registered",
+            "application_type": "micro-agent",
+            "status": "retired",
+            "revision": 3,
+            "removed_at": "2026-10-18T19:00:00.000Z",
+            "removed_by": "owner",
+            "approval": {
+              "required": false
+            }
+          },
+          "expect": {
+            "outcome": "ok"
+          }
+        },
+        {
+          "call": "put-application",
+          "input": {
+            "application_id": "app-registered",
+            "application_type": "micro-agent",
+            "status": "retired",
+            "revision": 2,
+            "removed_at": "2026-10-18T19:00:00.000Z",
+            "removed_by": "operator",
+            "approval": {
+              "bypassed": true
+            }
+          },
+          "expect": {
+            "outcome": "conflict"
+          }
+        },
+        {
+          "call": "read-stream",
+          "input": {
+            "stream_id": "application:app-registered"
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "events": [
+                {
+                  "$partial": {
+                    "event_id": "removal:app-registered:3",
+                    "stream_id": "application:app-registered",
+                    "type": "application.removed",
+                    "schema_version": 1,
+                    "data": {
+                      "inline": {
+                        "applicationId": "app-registered",
+                        "removedAt": "2026-10-18T19:00:00.000Z",
+                        "registered": true,
+                        "removedBy": "owner",
+                        "approval": {
+                          "required": false
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

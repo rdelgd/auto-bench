@@ -58,9 +58,10 @@ Outcome: TypeAlias = Literal[
 CaseVerdict: TypeAlias = Literal["pass", "fail", "cannot-tell", "not-applicable"]
 
 SUITE_CALLS: Mapping[str, tuple[str, ...]] = {
-    "governance-decision": ("accept-policy", "decide", "read-rules"),
-    # Governance's own writes to the ledger: what it records for each acceptance and decision.
-    "governance-ledger": ("accept-policy", "decide", "read-stream"),
+    "governance-decision": ("accept-policy", "decide"),
+    # Governance's own writes to the ledger: what it records for each acceptance, decision and
+    # lifecycle change. put-application is paseo-core's management channel (D-014).
+    "governance-ledger": ("accept-policy", "decide", "put-application", "read-stream"),
     "ledger-storage": ("append", "read-stream", "read-global", "mutate"),
     # Calls over an exported episode are defined with paseo-core's export contract.
     "episode": (),
@@ -446,12 +447,14 @@ def drive_case(
 def run_in_process(
     document: Mapping[str, object],
     subject: str,
-    make_subject: Callable[[Mapping[str, object]], Callable[[FixtureCall], Observation]],
+    make_subject: Callable[[Mapping[str, object]], Callable[[FixtureCall], Observation] | None],
 ) -> list[CaseResult]:
     """Run every step case in a validated fixture file against a subject that answers synchronously.
 
     ``make_subject`` receives each case and returns a fresh subject seeded from its ``given``,
-    so cases never share state. Schedule cases need concurrency and are left to a runner.
+    so cases never share state, or ``None`` when it cannot provide that state (a hosted subject
+    that can't be made not-ready, or seeding that failed). Such a case is cannot-tell, never a
+    pass. Schedule cases need concurrency and are left to a runner.
     """
     deviations = cast(Sequence[Mapping[str, object]], document.get("deviations", []))
     results: list[CaseResult] = []
@@ -463,6 +466,12 @@ def run_in_process(
         try:
             call = next(driver)
             answer = make_subject(case)
+            if answer is None:
+                driver.close()
+                result = _result(cast(str, case["id"]), subject, "cannot-tell", 0, [], [])
+                result["difference"] = {"path": "given", "message": "The subject could not be put in the case's given state."}
+                results.append(result)
+                continue
             while True:
                 call = driver.send(answer(call))
         except StopIteration as stop:

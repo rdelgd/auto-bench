@@ -297,3 +297,9 @@ def test_the_trace_id_is_carried_and_inputs_are_not_mutated() -> None:
     before = json.dumps([RULES, EDITIONS, APPS, request])
     assert decide_request(RULES, EDITIONS, APPS, request)["data"]["traceId"] == "trace-9"  # type: ignore[arg-type]
     assert json.dumps([RULES, EDITIONS, APPS, request]) == before
+
+
+def test_governance_event_ids_are_d016s_readable_keys() -> None:
+    assert lasm_core.policy_event_id("paseo-core.agent.retire", 2) == "policy:paseo-core.agent.retire:2"
+    assert lasm_core.decision_event_id("decision-7") == "decision:decision-7"
+    assert lasm_core.removal_event_id("app-registered", 3) == "removal:app-registered:3"

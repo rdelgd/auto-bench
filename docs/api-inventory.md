@@ -270,6 +270,16 @@ Added by the `reconstitute-decide-request` change (`0.7.0`, D-012 and D-013) in 
 | `project_policy_editions` | function | Folds editions, in ledger order, into each policy's history. |
 | `decide_request` | function | Decides a request in the frozen Django order, from rules or the edition valid at the request's world tick. |
 
+### Governance Ledger Event Ids
+
+Added by the `reconstitute-governance-event-ids` change (`0.8.0`, D-016). Governance appends with these readable keys; the hosted actor and the in-process subject share them.
+
+| Python | Representation | Purpose |
+| --- | --- | --- |
+| `policy_event_id` | function | `policy:<policyId>:<streamVersion>` for a `policy.accepted` event. |
+| `decision_event_id` | function | `decision:<decisionId>` for a `decision.made` event. |
+| `removal_event_id` | function | `removal:<applicationId>:<lifecycle revision>` for an `application.removed` event. |
+
 ## Consumer Audit
 
 Recorded on 2026-09-22 before retiring the npm package:
