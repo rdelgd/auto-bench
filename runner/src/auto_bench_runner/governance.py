@@ -1,14 +1,20 @@
 """The ``governance-decision`` and ``governance-ledger`` adapter for the hosted governance actor.
 
 Routes follow Logical Assembly's ``reconstitute-governance-application`` design and its
-messages 016 and 018: each instance is served under ``<endpoint>/i/<instance id>``. A case
-needs a fresh instance holding its ``given`` state, so how instances are provisioned and
-granted is supplied by the caller as ``provision``; this module seeds them through the
-public calls and drives the steps.
+messages 016, 018 and 024: each instance is served under ``<endpoint>/i/<instance id>``. A case
+needs a fresh instance holding its ``given`` state. ``conformance_instance`` provisions one as
+D-018 sets out (configuration, then three grants under the management bearer), this module
+seeds it through the public calls, and the steps run against it.
+
+D-018: a conformance run only ever manages ``conformance-`` instances. Every management call
+goes through ``GovernanceInstance.manage``, which refuses any other instance, so a run can
+never configure, grant or retire the real governance instance it shares a Worker with.
 """
 
 from __future__ import annotations
 
+import hashlib
+import secrets
 import urllib.parse
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any, cast
@@ -29,6 +35,11 @@ OUTCOMES: Mapping[int, Outcome] = {
 }
 # The grant each call is made under unless a step names another credential.
 DEFAULT_CREDENTIALS = {"decide": "decide", "accept-policy": "policy", "put-application": "management", "read-stream": "read"}
+CONFORMANCE_PREFIX = "conformance-"
+# The grants a conformance instance is given, by the credential name the steps use (D-015: empty scope).
+GRANT_OPERATIONS = {"decide": "governance.decide", "policy": "governance.policy.accept", "read": "governance.read"}
+# Config revision 2 names a policy stream nothing ever accepts, which holds the instance not ready.
+NOT_READY_CONFIG = {"revision": 2, "policy_streams": ["policy:never-accepted"]}
 # lasm_core record names whose wire names differ, for replaying given policy events.
 _WIRE_KEYS = {"policyId": "policy_id", "acceptedBy": "accepted_by", "validFrom": "valid_from"}
 
@@ -38,8 +49,19 @@ class GovernanceInstance:
 
     def __init__(self, base: str, credentials: Mapping[str, str], timeout: float = 10.0) -> None:
         self.base = base.rstrip("/")
+        self.instance_id = urllib.parse.unquote(self.base.rsplit("/i/", 1)[-1])
         self.credentials = dict(credentials)
         self.timeout = timeout
+
+    def _guard_management(self) -> None:
+        if not self.instance_id.startswith(CONFORMANCE_PREFIX):
+            raise PermissionError(f"Refusing to manage {self.instance_id!r}: conformance runs manage only {CONFORMANCE_PREFIX}* instances (D-018).")
+
+    def manage(self, path: str, body: Mapping[str, object]) -> bool:
+        """A management PUT (``config``, ``grants/<id>``, ``applications/<id>``); True on 200."""
+        self._guard_management()
+        observed = http.call(f"{self.base}/manage/{path}", "PUT", self._bearer("management"), OUTCOMES, body, timeout=self.timeout)
+        return observed["outcome"] == "ok"
 
     def _bearer(self, name: str) -> str | None:
         if name == "none":
@@ -60,10 +82,11 @@ class GovernanceInstance:
         if name == "accept-policy":
             return http.call(f"{self.base}/policy/accept", "POST", bearer, OUTCOMES, payload, raw, self.timeout)
         if name == "put-application":
+            self._guard_management()
             app = urllib.parse.quote(str(payload.get("application_id", "")), safe="")
             return http.call(f"{self.base}/manage/applications/{app}", "PUT", bearer, OUTCOMES, payload, raw, self.timeout)
         if name == "read-stream":
-            stream = urllib.parse.quote(str(payload.get("stream_id", "")), safe=":")
+            stream = urllib.parse.quote(str(payload.get("stream_id", "")), safe="")
             return http.call(f"{self.base}/recorded/{stream}", "GET", bearer, OUTCOMES, timeout=self.timeout)
         return {"outcome": "unsupported"}
 
@@ -108,8 +131,43 @@ def run_suite(
         if instance is None:
             return None
         given = cast(Mapping[str, object], case.get("given", {}))
-        if given.get("subjectState", "ready") == "not-ready":
-            return instance
-        return instance if instance.seed(given) else None
+        if not instance.seed(given):
+            return None
+        if given.get("subjectState", "ready") == "not-ready" and not instance.manage("config", NOT_READY_CONFIG):
+            return None
+        return instance
 
     return run_in_process(document, subject, make)
+
+
+def conformance_instance(
+    endpoint: str,
+    management_bearer: str,
+    instance_id: str,
+    subject_application_id: str = "auto-bench-conformance",
+    timeout: float = 20.0,
+) -> GovernanceInstance | None:
+    """Provision a fresh, empty, ready conformance instance as D-018 sets out, or ``None``.
+
+    The decide, policy and read credentials are generated here and sent only as SHA-256
+    digests; they live in memory for the run and are never written anywhere.
+    """
+    if not instance_id.startswith(CONFORMANCE_PREFIX):
+        raise PermissionError(f"Conformance instance ids start with {CONFORMANCE_PREFIX!r}; got {instance_id!r} (D-018).")
+    credentials = {name: secrets.token_urlsafe(32) for name in GRANT_OPERATIONS}
+    instance = GovernanceInstance(f"{endpoint.rstrip('/')}/i/{instance_id}", {**credentials, "management": management_bearer}, timeout)
+    if not instance.manage("config", {"revision": 1, "policy_streams": []}):
+        return None
+    for index, (name, operation) in enumerate(GRANT_OPERATIONS.items()):
+        grant = {
+            "grant_id": f"g{index}",
+            "subject_application_id": subject_application_id,
+            "audience_application_id": instance_id,
+            "operation": operation,
+            "scope": [],
+            "revision": 1,
+            "credential_sha256": hashlib.sha256(credentials[name].encode()).hexdigest(),
+        }
+        if not instance.manage(f"grants/g{index}", grant):
+            return None
+    return instance
