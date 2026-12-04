@@ -24,6 +24,8 @@ LedgerEventType: TypeAlias = Literal[
     "verdict.recorded",
     "verdict.invalidated",
     "invalidation.retracted",
+    "conformance.observed",
+    "conformance.judged",
 ]
 PolicyDecision: TypeAlias = Literal["allow", "deny"]
 DecisionBasis: TypeAlias = Literal["rule", "unknown-action", "unknown-application", "no-rule"]

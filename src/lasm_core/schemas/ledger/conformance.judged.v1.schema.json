@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:lasm-core:ledger:conformance.judged:v1",
+  "title": "Lasm conformance.judged ledger event data, version 1",
+  "$defs": {
+    "CaseCounts": {
+      "type": "object",
+      "properties": {
+        "pass": {
+          "$ref": "#/$defs/SafeInteger"
+        },
+        "fail": {
+          "$ref": "#/$defs/SafeInteger"
+        },
+        "cannotTell": {
+          "$ref": "#/$defs/SafeInteger"
+        },
+        "notApplicable": {
+          "$ref": "#/$defs/SafeInteger"
+        }
+      },
+      "required": [
+        "pass",
+        "fail",
+        "cannotTell",
+        "notApplicable"
+      ],
+      "additionalProperties": false
+    },
+    "CaseDifference": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "CaseJudgement": {
+      "type": "object",
+      "properties": {
+        "caseId": {
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "pass",
+            "fail",
+            "cannot-tell",
+            "not-applicable"
+          ]
+        },
+        "seed": {
+          "$ref": "#/$defs/SafeInteger"
+        },
+        "failedStep": {
+          "$ref": "#/$defs/SafeInteger"
+        },
+        "difference": {
+          "$ref": "#/$defs/CaseDifference"
+        },
+        "invariantFailures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CaseDifference"
+          }
+        },
+        "subsetSteps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SafeInteger"
+          }
+        },
+        "deviationsApplied": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "caseId",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    "ConformanceJudgedData": {
+      "type": "object",
+      "properties": {
+        "runId": {
+          "type": "string"
+        },
+        "attempt": {
+          "$ref": "#/$defs/SafeInteger"
+        },
+        "suite": {
+          "enum": [
+            "governance-decision",
+            "governance-ledger",
+            "ledger-storage",
+            "episode"
+          ]
+        },
+        "subject": {
+          "$ref": "#/$defs/EnvelopeSubject"
+        },
+        "judgedBy": {
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "holds",
+            "fails",
+            "cannot-tell"
+          ]
+        },
+        "counts": {
+          "$ref": "#/$defs/CaseCounts"
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CaseJudgement"
+          }
+        },
+        "cites": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LedgerEventRef"
+          }
+        },
+        "fixture": {
+          "$ref": "#/$defs/EnvelopeFixture"
+        },
+        "episode": {
+          "$ref": "#/$defs/EnvelopeEpisode"
+        }
+      },
+      "required": [
+        "runId",
+        "attempt",
+        "suite",
+        "subject",
+        "judgedBy",
+        "verdict",
+        "counts",
+        "results",
+        "cites"
+      ],
+      "additionalProperties": false
+    },
+    "EnvelopeEpisode": {
+      "type": "object",
+      "properties": {
+        "episodeId": {
+          "type": "string"
+        },
+        "exportDigest": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "episodeId",
+        "exportDigest"
+      ],
+      "additionalProperties": false
+    },
+    "EnvelopeFixture": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "string"
+        },
+        "provenance": {
+          "enum": [
+            "generated",
+            "authored-fictional",
+            "converted"
+          ]
+        },
+        "seed": {
+          "$ref": "#/$defs/SafeInteger"
+        }
+      },
+      "required": [
+        "format",
+        "digest",
+        "provenance"
+      ],
+      "additionalProperties": false
+    },
+    "EnvelopeSubject": {
+      "type": "object",
+      "properties": {
+        "applicationId": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "applicationId",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "LedgerEventRef": {
+      "type": "object",
+      "properties": {
+        "streamId": {
+          "type": "string"
+        },
+        "streamVersion": {
+          "$ref": "#/$defs/SafeInteger"
+        }
+      },
+      "required": [
+        "streamId",
+        "streamVersion"
+      ],
+      "additionalProperties": false
+    },
+    "SafeInteger": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    }
+  },
+  "$ref": "#/$defs/ConformanceJudgedData"
+}

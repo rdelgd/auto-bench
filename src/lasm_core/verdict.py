@@ -13,6 +13,7 @@ from collections.abc import Mapping, Sequence
 from typing import Literal, NotRequired, TypeAlias, TypedDict, cast, get_args
 
 from ._json_schema import finding
+from .conformance_events import EnvelopeEpisode, EnvelopeFixture, EnvelopeSubject
 from .domain import JsonValue, ValidationFinding
 from .ledger import LedgerEventRef, RecordedEvent, _readable_event_data
 
@@ -103,6 +104,16 @@ class AdapterIdentity(TypedDict):
     served: str
 
 
+class AdapterIdentityV3(TypedDict):
+    """Version 3 evidence's adapter: only ``kind`` is required, so an offline observer can say what it is."""
+
+    kind: str
+    model: NotRequired[str]
+    host: NotRequired[str]
+    route: NotRequired[str]
+    served: NotRequired[str]
+
+
 class RunInput(TypedDict):
     role: str
     runId: str
@@ -130,6 +141,26 @@ class EvidenceRecordedDataV2(TypedDict):
     fixture: NotRequired[Mapping[str, JsonValue]]
     preregistration: NotRequired[str]
     tier: NotRequired[str]
+
+
+class EvidenceRecordedDataV3(TypedDict):
+    """Version 2 with the shared envelope, and an adapter only when the check used one."""
+
+    runId: str
+    attempt: int
+    runKind: str
+    recordsDigest: str
+    patchrigCommit: str
+    claimScope: str
+    measurements: Sequence[MeasurementItem]
+    adapter: NotRequired[AdapterIdentityV3]
+    inputs: NotRequired[Sequence[RunInput]]
+    fixture: NotRequired[EnvelopeFixture]
+    preregistration: NotRequired[str]
+    tier: NotRequired[str]
+    subject: NotRequired[EnvelopeSubject]
+    episode: NotRequired[EnvelopeEpisode]
+    cites: NotRequired[Sequence[LedgerEventRef]]
 
 
 class VerdictRecordedDataV2(TypedDict):
@@ -194,7 +225,8 @@ class ProjectedRunVerdict(TypedDict):
     predicted: NotRequired[Sequence[VerdictValue]]
     statistics: NotRequired[Mapping[str, JsonValue]]
     policyEvent: NotRequired[LedgerEventRef]
-    adapter: AdapterIdentity
+    # Absent when the cited version 3 evidence came from a check with no adapter.
+    adapter: NotRequired[AdapterIdentity | AdapterIdentityV3]
     source: LedgerEventRef
     measurement: LedgerEventRef
 
@@ -349,12 +381,16 @@ def _projected_run(verdict: _Verdict, measurement: Mapping[str, object]) -> Proj
         "preregistration": data["preregistration"],
         "scorerVersion": data["scorerVersion"],
         "verdict": data["verdict"],
-        "adapter": measurement["adapter"],
         "source": verdict["ref"],
         "measurement": data["cites"],
     }
     _copy_optional(data, projected, ("cannotTellReason", "detail", "predicted", "statistics", "policyEvent"))
+    _copy_optional(measurement, projected, ("adapter",))
     return cast(ProjectedRunVerdict, projected)
+
+
+# The evidence versions a verdict version may cite: version 2 verdicts judge version 2 or 3 evidence.
+_CITABLE_EVIDENCE: Mapping[int, tuple[int, ...]] = {1: (1,), 2: (2, 3)}
 
 
 def project_verdicts(events: Sequence[RecordedEvent]) -> VerdictProjection:
@@ -415,7 +451,7 @@ def project_verdicts(events: Sequence[RecordedEvent]) -> VerdictProjection:
 
     def cited_measurement(verdict: _Verdict) -> _Measurement | None:
         measurement = measurements.get(_ref_key(verdict["data"]["cites"]))
-        return measurement if measurement is not None and measurement["version"] == verdict["version"] else None
+        return measurement if measurement is not None and measurement["version"] in _CITABLE_EVIDENCE[verdict["version"]] else None
 
     # A cited verdict outside the invalidation's own condition is still removed, but reported.
     for invalidation in active.values():
@@ -446,7 +482,7 @@ def project_verdicts(events: Sequence[RecordedEvent]) -> VerdictProjection:
             found = measurements.get(_ref_key(cites))
             if found is None:
                 findings.append(finding("verdict.unknown_measurement", f"{path}.cites", f"Measurement {cites['streamId']} is not in the log."))
-            elif found["version"] != version:
+            elif found["version"] not in _CITABLE_EVIDENCE[version]:
                 findings.append(finding(
                     "verdict.measurement_version_mismatch",
                     f"{path}.cites",

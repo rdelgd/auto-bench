@@ -91,11 +91,11 @@ def test_schema_versions_match_the_schema_set() -> None:
         "verdict.recorded",
         "verdict.invalidated",
         "invalidation.retracted",
+        "conformance.observed",
+        "conformance.judged",
     }
-    two_versions = {"evidence.recorded", "verdict.recorded", "policy.accepted", "decision.made"}
-    assert dict(LEDGER_EVENT_SCHEMA_VERSIONS) == {
-        event_type: (1, 2) if event_type in two_versions else (1,) for event_type in LEDGER_EVENT_TYPES
-    }
+    versions = {"evidence.recorded": (1, 2, 3), "verdict.recorded": (1, 2), "policy.accepted": (1, 2), "decision.made": (1, 2)}
+    assert dict(LEDGER_EVENT_SCHEMA_VERSIONS) == {event_type: versions.get(event_type, (1,)) for event_type in LEDGER_EVENT_TYPES}
     assert {
         f"{event_type}.v{version}.schema.json"
         for event_type, versions in LEDGER_EVENT_SCHEMA_VERSIONS.items()

@@ -280,6 +280,27 @@ Added by the `reconstitute-governance-event-ids` change (`0.8.0`, D-016). Govern
 | `decision_event_id` | function | `decision:<decisionId>` for a `decision.made` event. |
 | `removal_event_id` | function | `removal:<applicationId>:<lifecycle revision>` for an `application.removed` event. |
 
+### Result Events and the Shared Envelope
+
+Added by the `reconstitute-result-events` change (`0.9.0`) in `lasm_core.conformance_events` and `lasm_core.verdict`, re-exported from `lasm_core`. `evidence.recorded` gains version 3; `conformance.observed` and `conformance.judged` are new at version 1. A version 2 verdict may cite version 2 or 3 evidence.
+
+| Python | Representation | Purpose |
+| --- | --- | --- |
+| `EnvelopeSubject` | `TypedDict` | The application instance under test: `applicationId`, `kind`. |
+| `EnvelopeEpisode` | `TypedDict` | The episode evidence is about: `episodeId`, `exportDigest`. |
+| `FixtureProvenance` | `Literal` | `generated`, `authored-fictional`, `converted`. |
+| `EnvelopeFixture` | `TypedDict` | `format`, `digest`, `provenance`, optional `seed`. |
+| `AdapterIdentityV3` | `TypedDict` | A version 3 adapter: only `kind` is required. |
+| `EvidenceRecordedDataV3` | `TypedDict` | Version 2 evidence with an optional adapter and the shared envelope. |
+| `ConformanceRunner` | `TypedDict` | What ran the fixtures: `name`, `version`. |
+| `CaseObservation` | `TypedDict` | What was sent and observed for one case, with its seed for schedules. |
+| `ConformanceObservedData` | `TypedDict` | `conformance.observed` data: the measurement of one run. |
+| `CaseCounts` | `TypedDict` | Cases by result: `pass`, `fail`, `cannotTell`, `notApplicable`. |
+| `ConformanceVerdict` | `Literal` | `holds`, `fails`, `cannot-tell`. |
+| `ConformanceJudgedData` | `TypedDict` | `conformance.judged` data: each case's result and the run's verdict, citing the observations. |
+| `conformance_verdict` | function | `fails` on any failure; `holds` when every case passed or did not apply and one passed; otherwise `cannot-tell`. |
+| `judge_conformance_run` | function | Builds `conformance.judged` data from the fixture driver's case results. |
+
 ## Consumer Audit
 
 Recorded on 2026-09-22 before retiring the npm package:
