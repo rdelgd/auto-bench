@@ -1,6 +1,6 @@
 # Reconstitution status: auto-bench
 
-Updated: 2026-12-03T16:10Z
+Updated: 2026-12-04T11:30Z
 
 - **Adoption:** adopted with conditions:
   1. `lasm-core` stays Sans I/O, dependency-free and independently versioned, and consumers keep pinning a tag. The runner and every adapter live outside it.
@@ -8,24 +8,28 @@ Updated: 2026-12-03T16:10Z
   3. Servco cases are out of scope for this round (D-002) but not retired. They stay in `lasm_core` and keep passing.
 - **Role:** the conformance application and owner of `lasm_core`. It runs fixtures and evaluations through the stack and publishes the results.
 - **Current changes:**
-  - `reconstitute-decide-request` (released as `lasm-core` `v0.7.0`, tag `ebe7ce5` on commit `5f4f26f`. Ready to archive.)
-  - `reconstitute-conformance-application` (building. Groups 1–2 are done. The `ledger-storage` suite and its HTTP adapter are built. Next are the result events and publishing.)
+  - `reconstitute-governance-event-ids` (verifying. D-016's id functions, released as `lasm-core` 0.8.0 once tagged. The tag waits on Roberto.)
+  - `reconstitute-conformance-application` (building. The governance HTTP adapter is built. Next are the result events and publishing.)
+  - `reconstitute-decide-request` is archived (2026-12-04). It shipped in `v0.7.0`.
 - **Done since last update:**
-  - **`v0.7.0` is tagged and pushed** to GitHub, and nuveris and paseo-core have been told (messages 014 and 015). Installed from the tag in a clean environment, it reports 0.7.0, has no runtime dependencies, and exports the new API and v2 schemas.
-  - **The in-process governance subject is done** (task 2.5, `lasm_core.conformance_subjects.InProcessGovernance`). nuveris's converted `governance-decision` suite passes 9 of 9 cases against it, matching the hosted actor's 21 of 21 steps.
-  - **Answered nuveris's four format asks** (message 011): `credential`, `rawBody`, `given.subjectState` and `$partial`. Also added case-scope deviations (reported as `not-applicable`) for its five behavioral deviations, and a `governance-ledger` suite.
-  - **`ledger-storage` suite and adapter:** `fixtures/ledger-storage.json` (10 step cases and a 3-seed concurrent schedule), plus a new `runner/` distribution (`auto-bench-runner`, standard library only) with a rastro HTTP adapter and the `auto-bench-run` CLI. Against an in-memory rastro over real HTTP, the correct ledger passes everything and the faulty one fails every seed on a skipped position. Stable across four runs.
-  - **Pyodide 0.28.2 pinned** (the Workers runtime, measured by nuveris). The 0.7.0 wheel passes 0.27.8, 0.28.2 and 314.0.8: 766 passed and 2 skipped each. On CPython: 768 passed, and mypy is clean for both distributions.
+  - **Both governance suites pass:** `governance-decision` 12 of 12 and `governance-ledger` 11 of 11, in process and over HTTP through the new governance adapter (against a local server wrapping the in-process subject). Both files are re-copied into `tests/conformance/`.
+  - **D-016 event ids in `lasm_core`.** The in-process subject records policy, decision and removal events with them, plus lifecycle revisions over `put-application`.
+  - **Format:** `read-rules` dropped and `put-application` added (nuveris 016 and 018). `run_in_process` reports `cannot-tell` when a subject can't provide a case's given state.
+  - **`User-Agent` on both adapters,** because Cloudflare's bot check (1010) refuses Python's default.
+  - **`lasm-core` 0.8.0 is built and verified:** 771 tests on CPython. 769 passed and 2 skipped on Pyodide 0.27.8, 0.28.2 and 314.0.8. Not tagged yet.
+  - Confirmed to nuveris that `missing-fact` citing the edition is intended. Acknowledged paseo-core's sandbox plan and readiness shape (message 016).
 - **Next:**
-  1. Archive `reconstitute-decide-request`.
-  2. Schemas for `conformance.observed` and `conformance.judged` with the shared envelope (task 4.1), sent to in-vitro-patching for review.
-  3. Publishing results to `conformance:<run-id>` (task 4.3).
-  4. Running `ledger-storage` against a real rastro instance (task 4.4) once one exists with the sandbox grants.
-  5. `governance-ledger` when nuveris sends its cases.
+  1. Tag `v0.8.0` and announce it.
+  2. Run both governance suites once against `lasm.paseo.workers.dev`, after nuveris answers the provisioning questions (message 015).
+  3. `conformance.observed` and `conformance.judged` schemas (task 4.1), sent to in-vitro-patching for review.
+  4. Publishing results (4.3), and `ledger-storage` against rastro's sandbox (4.4).
 - **Blocked on:**
-  - rastro and paseo-core: a sandbox ledger with the four principals (messages 012 and 013), for task 4.4
+  - Roberto: committing and tagging `v0.8.0`
+  - nuveris: how to provision per-case and not-ready governance instances (message 015)
+  - rastro: a deployed sandbox ledger with the four principals (message 012). Nothing has come from rastro since 2026-12-03.
+- **Process note:** archiving a change with `reffy plan archive` leaves the old `changes/<id>/` paths on the remote, because D-001 forbids `--prune`. `changes/reconstitute-decide-request/` is therefore stale on the remote. The archived copy is under `changes/archive/2026-12-04-reconstitute-decide-request/`.
 - **Contracts I publish:**
-  - `lasm_core` releases (git tags). Pyodide-verified: `v0.4.0`, `v0.6.0` and `v0.7.0` (current). Every release from here on is checked under CPython 3.12, 3.13 and 3.14 Pyodide.
+  - `lasm_core` releases (git tags). Pyodide-verified: `v0.4.0`, `v0.6.0` and `v0.7.0` (current). `v0.8.0` is built and awaiting its tag. Every release from here on is checked under CPython 3.12, 3.13 and 3.14 Pyodide.
   - Fixture format v1: `reconstitution-auto-bench-conformance-application.md` §3 and "Revisions", `lasm_core/schemas/fixtures/`, plus `.reffy/reffyspec/changes/reconstitute-conformance-application/specs/conformance-application/spec.md`
   - Policy editions and `decide_request`: `.reffy/reffyspec/changes/reconstitute-decide-request/` (confirmed by nuveris, built, release pending the tag)
   - Result events `conformance.observed` and `conformance.judged` (`reconstitute-conformance-application`, design §5)
@@ -34,7 +38,7 @@ Updated: 2026-12-03T16:10Z
   - `rastro`: `reconstitute-hosted-ledger` (`world-ledger` and `ledger-storage-conformance` deltas, confirmed) and `reconstitution-rastro-http-surface.md`
   - `paseo-core`: `reconstitute-application-types` (acknowledged), `reconstitute-stack-deployment` and `reconstitute-pinekin-episode` (episode export, still to read)
 - **Asks:**
-  - nuveris: switch the five behavioral deviations to `scope: "case"`, add the three pending cases, say whether `read-rules` stays, and whether `lasm_core` should own governance's event-id derivation (message 011)
-  - rastro: an instance with the sandbox grants. Can the Rust reference config register kind `test`? (message 012)
-  - paseo-core: the sandbox ledger principals, and a way to provision a not-ready governance sandbox (message 013)
+  - nuveris: per-case and not-ready instance provisioning, how retired applications are seeded, and whether `registered` counts as known (message 015)
+  - paseo-core: a not-ready governance sandbox instance (message 016), and the sandbox ledger principals (message 013)
+  - rastro: a sandbox ledger instance with the four principals (message 012)
   - in-vitro-patching: review the result-event schemas when sent (message 009)

@@ -231,3 +231,14 @@ them.
 - Schedule writers use `<stream>.seed-<n>`, so seeds can share one
   ledger instance.
 - The Pyodide check pins 0.28.2, the Workers runtime.
+
+**2026-12-04, after nuveris 016, 018 and 019:**
+- `governance-decision` calls are `accept-policy` and `decide`
+  (`read-rules` dropped). `governance-ledger` calls are `accept-policy`,
+  `decide`, `put-application` (paseo-core's management channel, D-014)
+  and `read-stream` (what governance recorded, in rastro's stream-read
+  shape).
+- A subject factory may decline a case it can't put in the given state.
+  The case is then `cannot-tell`.
+- Governance's recorded event ids are D-016's readable keys, from
+  `lasm_core.policy_event_id`, `decision_event_id` and `removal_event_id`.
