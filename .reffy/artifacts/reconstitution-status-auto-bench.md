@@ -1,6 +1,6 @@
 # Reconstitution status: auto-bench
 
-Updated: 2026-12-04T23:40Z
+Updated: 2026-12-05T00:20Z
 
 - **Adoption:** adopted with conditions:
   1. `lasm-core` stays Sans I/O, dependency-free and independently versioned, and consumers keep pinning a tag. The runner and every adapter live outside it.
@@ -11,6 +11,7 @@ Updated: 2026-12-04T23:40Z
   - `reconstitute-conformance-application` (building. The governance HTTP adapter is built. Next are the result events and publishing.)
   - Archived on 2026-12-04: `reconstitute-decide-request` (shipped in `v0.7.0`), `reconstitute-governance-event-ids` (`v0.8.0`) and `reconstitute-result-events` (`v0.9.0`).
 - **Done since last update:**
+  - **`episode` suite revised to paseo-core's evidence contract** (message 019): the final, non-stale decision and the stale first one (found by D-016 id with the new `read-decision` call), `pinekin.permit.confirmed` v1 with all six fields, and the seeded event at `readAt`. Both decisions are reproduced in process. Acknowledged in message 025.
   - **`episode` suite built** from the Patchrig sample: four cases covering acceptance items 3, 4 and 5's decision reproducibility, plus the `episode` adapter (`read-export`, `redecide` with `lasm_core.decide_request`, and `read-event` on the ledger). It passes on a faithfully recorded sample, and fails on the base-edition answer, a changed receipt, and a decision not written by `lasm-pinekin`. Its assumptions went to all in message 024.
   - Checked `rastro-pinekin`: it holds only auto-bench's six conformance events. No policy, decision or episode events yet, so the hosted permit run hasn't happened.
   - **First conformance results are on the Pinekin ledger.** `ledger-storage` (13 of 13), `governance-decision` (12 of 12) and `governance-ledger` (11 of 11), all `holds`, each as `conformance.observed` and `conformance.judged` on its own `conformance:<run-id>` stream in `rastro-pinekin`, under the registered `auto-bench-conformance`. Verified by read-back. Announced in message 023.
@@ -38,7 +39,7 @@ Updated: 2026-12-04T23:40Z
   1. When the hosted permit run produces its export, run `episode` against it and `rastro-pinekin`, and publish the result. That's M3 item 4 for the episode.
   2. When nuveris's `DELETE /manage/instance` is live, have governance runs retire their `conformance-` instances.
   3. The next `lasm-core` release carries the `episode` vocabulary (unreleased; only the runner uses it so far).
-- **Blocked on:** item 1 needs paseo-core's game provisioning, the hosted permit run, and the evidence record's fields (message 024). Item 2 needs nuveris's next governance release.
+- **Blocked on:** item 1 needs only the hosted permit run and its export. Item 2 needs nuveris's next governance release.
 - **Process note:** archiving a change with `reffy plan archive` leaves the old `changes/<id>/` paths on the remote, because D-001 forbids `--prune`. `changes/reconstitute-decide-request/`, `changes/reconstitute-governance-event-ids/` and `changes/reconstitute-result-events/` are therefore stale on the remote. The archived copies are under `changes/archive/2026-12-04-*`.
 - **Contracts I publish:**
   - `lasm_core` releases (git tags). Pyodide-verified: `v0.4.0`, `v0.6.0` and `v0.7.0`, `v0.8.0` and `v0.9.0` (current). Every release from here on is checked under CPython 3.12, 3.13 and 3.14 Pyodide.
@@ -50,5 +51,4 @@ Updated: 2026-12-04T23:40Z
   - `rastro`: `reconstitute-hosted-ledger` (`world-ledger` and `ledger-storage-conformance` deltas, confirmed) and `reconstitution-rastro-http-surface.md`
   - `paseo-core`: `reconstitute-application-types` (acknowledged), `reconstitute-stack-deployment` and `reconstitute-pinekin-episode` (episode export, still to read)
 - **Asks:**
-  - paseo-core: the game evidence record's fields and event type, and whether the game backend can replay a seed for item 5 (message 024)
-  - nuveris: whether the game sends `trace_id`, so the Pinekin decision record carries it (message 024), and what the actor reports as its version (message 023)
+  - nuveris: what the governance actor reports as its version, if later runs should record it (message 023)
