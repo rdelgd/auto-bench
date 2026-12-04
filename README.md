@@ -93,16 +93,18 @@ node scripts/pyodide_check.mjs dist/lasm_core-<version>-py3-none-any.whl   # or 
 
 ### Conformance runner
 
-`runner/` is a separate distribution, `auto-bench-runner`, in the same uv workspace. It does the I/O that `lasm-core` never does: it drives `lasm-conformance-fixtures` files against hosted stack applications over HTTP, and `lasm_core.conformance_fixtures` judges the results. Auto Bench hosts the suites in `fixtures/`. `ledger-storage.json` qualifies a rastro ledger before it may take writes.
+`runner/` is a separate distribution, `auto-bench-runner`, in the same uv workspace. It does the I/O that `lasm-core` never does: it drives `lasm-conformance-fixtures` files against hosted stack applications over HTTP, records every step it observes, and turns a run into a `conformance.observed` measurement and a `conformance.judged` verdict, which `lasm_core` validates and judges. Auto Bench hosts the suites in `fixtures/`. `ledger-storage.json` qualifies a rastro ledger before it may take writes, and Logical Assembly's governance suites are copied into `tests/conformance/`.
 
 ```sh
 uv sync --all-packages
-(cd runner && uv run --package auto-bench-runner pytest -o pythonpath=tests)   # adapter tests against an in-memory rastro, correct and faulty
+(cd runner && uv run --package auto-bench-runner pytest -o pythonpath=tests)   # against in-memory rastro and governance servers
 uv run --package auto-bench-runner auto-bench-run --fixtures fixtures/ledger-storage.json \
-    --endpoint <ledger instance URL> --credentials <path outside the repo>
+    --endpoint <ledger instance URL> --credentials <principals JSON> --subject-id <ledger instance> --out runs/
+uv run --package auto-bench-runner auto-bench-run --fixtures tests/conformance/governance-decision.json \
+    --endpoint <governance Worker URL> --management-token-file <path> --subject-id <governance Worker> --out runs/
 ```
 
-The credentials file maps the suite's principals (`default`, `writer-b`, `witness`, `reader`) to bearer credentials for a fresh sandbox ledger instance.
+A `ledger-storage` run suffixes the suite's `test:` streams with its run id, so runs against a shared sandbox never collide. A governance run provisions a fresh `conformance-` instance per case and refuses to manage any other (D-018). `--publish --publish-endpoint <ledger> --publish-credentials <JSON with a conformance bearer>` appends the two events to `conformance:<run id>`. Republishing a run is a replay. Keep every credential file outside the repository. The runner never prints or records a secret.
 
 The package exposes the core API and the automotive reference fixtures separately:
 

@@ -19,6 +19,7 @@ import urllib.parse
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any, cast
 
+from lasm_core import CaseObservation
 from lasm_core.conformance_fixtures import CaseResult, FixtureCall, Observation, Outcome, run_in_process
 
 from . import http
@@ -119,11 +120,13 @@ def run_suite(
     document: Mapping[str, object],
     subject: str,
     provision: Callable[[Mapping[str, object]], GovernanceInstance | None],
+    observations: list[CaseObservation] | None = None,
 ) -> list[CaseResult]:
     """Run a governance fixture file, one fresh instance per case.
 
-    ``provision`` returns a granted, empty instance for the case, in the readiness state its
-    ``given`` asks for, or ``None`` when it can't (the case is then cannot-tell).
+    ``provision`` returns a granted, empty instance for the case, or ``None`` when it can't
+    (the case is then cannot-tell). Seeding isn't recorded; with ``observations``, every
+    fixture step is.
     """
 
     def make(case: Mapping[str, object]) -> GovernanceInstance | None:
@@ -137,6 +140,10 @@ def run_suite(
             return None
         return instance
 
+    if observations is not None:
+        from .record import recording
+
+        return run_in_process(document, subject, recording(make, observations))
     return run_in_process(document, subject, make)
 
 

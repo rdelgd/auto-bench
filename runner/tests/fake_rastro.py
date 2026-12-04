@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
-KINDS = ("test", "policy")
+KINDS = ("test", "policy", "conformance")
 RESERVED = ("evidence/", "sampled-out/")
 
 
@@ -33,8 +33,10 @@ GRANTS = {
     "t-writer-b": Grant("writer-b-app", {("test", "probe.appended")}),
     "t-witness": Grant("witness-app", {("test", "probe.appended")}),
     "t-reader": Grant("reader-app", reads=True),
+    "t-conformance": Grant("auto-bench-conformance", {("conformance", "conformance.observed"), ("conformance", "conformance.judged")}),
 }
 CREDENTIALS = {"default": "t-default", "writer-b": "t-writer-b", "witness": "t-witness", "reader": "t-reader"}
+PUBLISH_CREDENTIALS = {"conformance": "t-conformance", "reader": "t-reader"}
 
 
 class Ledger:

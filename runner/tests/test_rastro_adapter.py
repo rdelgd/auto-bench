@@ -55,5 +55,5 @@ def test_the_cli_exit_status(tmp_path: Path, capsys: pytest.CaptureFixture[str])
     fixtures = tmp_path / "suite.json"
     fixtures.write_text(json.dumps({**SUITE, "cases": SUITE["cases"][:3]}))
     with serve() as endpoint:
-        assert main(["--fixtures", str(fixtures), "--endpoint", endpoint, "--credentials", str(credentials)]) == 0
-    assert [r["result"] for r in json.loads(capsys.readouterr().out)] == ["pass"] * 3
+        assert main(["--fixtures", str(fixtures), "--endpoint", endpoint, "--credentials", str(credentials), "--subject-id", "fake"]) == 0
+    assert [r["result"] for r in json.loads(capsys.readouterr().out)["results"]] == ["pass"] * 3

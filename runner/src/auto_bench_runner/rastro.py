@@ -12,6 +12,7 @@ import urllib.parse
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any, cast
 
+from lasm_core import CaseObservation
 from lasm_core.conformance_fixtures import (
     AppendAck,
     CaseResult,
@@ -104,6 +105,7 @@ def run_schedule(
     poll_interval: float = 0.05,
     clock: Callable[[], float] = time.monotonic,
     sleep: Callable[[float], None] = time.sleep,
+    observations: list[CaseObservation] | None = None,
 ) -> CaseResult:
     """Run one seed of a schedule case: writer lanes concurrently, a reader polling the global log.
 
@@ -167,16 +169,34 @@ def run_schedule(
         read = ledger({"step": 0, "call": "read-stream", "input": {"stream_id": stream, "from_version": 1, "limit": 1000}, "credential": reader})
         streams[stream] = [e["stream_version"] for e in cast(Mapping[str, Any], read.get("body", {})).get("events", [])]
     observed: ScheduleObservations = {"appends": appends, "readerStart": start, "polls": polls, "streams": streams}
+    if observations is not None:
+        # What the judge saw, so the judgement can be re-derived from the published measurement.
+        observations.append({"caseId": plan["caseId"], "seed": seed, "steps": [{"call": "schedule", "observed": cast(dict[str, Any], observed)}]})
     return judge_schedule(case, plan, observed, subject)
 
 
-def run_file(document: Mapping[str, object], ledger: RastroLedger, subject: str, deadline: float = 30.0, seeds: Sequence[int] | None = None) -> list[CaseResult]:
-    """Run a validated ledger-storage fixture file: step cases in order, then each schedule seed."""
+def run_file(
+    document: Mapping[str, object],
+    ledger: RastroLedger,
+    subject: str,
+    deadline: float = 30.0,
+    seeds: Sequence[int] | None = None,
+    observations: list[CaseObservation] | None = None,
+) -> list[CaseResult]:
+    """Run a validated ledger-storage fixture file: step cases in order, then each schedule seed.
+
+    With ``observations``, every step and schedule seed is recorded there, in result order.
+    """
     from lasm_core.conformance_fixtures import run_in_process
 
-    results = run_in_process(document, subject, lambda case: ledger)
+    from .record import recording
+
+    def make(case: Mapping[str, object]) -> RastroLedger:
+        return ledger
+
+    results = run_in_process(document, subject, recording(make, observations) if observations is not None else make)
     for case in cast(Sequence[Mapping[str, Any]], document["cases"]):
         if "schedule" in case:
             for seed in seeds if seeds is not None else case["schedule"]["seeds"]:
-                results.append(run_schedule(case, seed, ledger, subject, deadline))
+                results.append(run_schedule(case, seed, ledger, subject, deadline, observations=observations))
     return results
