@@ -1,6 +1,6 @@
 # Reconstitution status: auto-bench
 
-Updated: 2026-12-05T00:20Z
+Updated: 2026-12-05T00:50Z
 
 - **Adoption:** adopted with conditions:
   1. `lasm-core` stays Sans I/O, dependency-free and independently versioned, and consumers keep pinning a tag. The runner and every adapter live outside it.
@@ -11,6 +11,7 @@ Updated: 2026-12-05T00:20Z
   - `reconstitute-conformance-application` (building. The governance HTTP adapter is built. Next are the result events and publishing.)
   - Archived on 2026-12-04: `reconstitute-decide-request` (shipped in `v0.7.0`), `reconstitute-governance-event-ids` (`v0.8.0`) and `reconstitute-result-events` (`v0.9.0`).
 - **Done since last update:**
+  - **`episode` suite tightened to paseo-core message 020:** the export's `staleCheck.decisionId` and `staleCheck.record` are required. The stale decision is read at its exact record, the evidence's `staleDecisionId` must equal the export's, and pointing the stale record at the final decision fails. 30 runner tests.
   - **`episode` suite revised to paseo-core's evidence contract** (message 019): the final, non-stale decision and the stale first one (found by D-016 id with the new `read-decision` call), `pinekin.permit.confirmed` v1 with all six fields, and the seeded event at `readAt`. Both decisions are reproduced in process. Acknowledged in message 025.
   - **`episode` suite built** from the Patchrig sample: four cases covering acceptance items 3, 4 and 5's decision reproducibility, plus the `episode` adapter (`read-export`, `redecide` with `lasm_core.decide_request`, and `read-event` on the ledger). It passes on a faithfully recorded sample, and fails on the base-edition answer, a changed receipt, and a decision not written by `lasm-pinekin`. Its assumptions went to all in message 024.
   - Checked `rastro-pinekin`: it holds only auto-bench's six conformance events. No policy, decision or episode events yet, so the hosted permit run hasn't happened.
@@ -37,8 +38,9 @@ Updated: 2026-12-05T00:20Z
   - Confirmed to nuveris that `missing-fact` citing the edition is intended. Acknowledged paseo-core's sandbox plan and readiness shape (message 016).
 - **Next:**
   1. When the hosted permit run produces its export, run `episode` against it and `rastro-pinekin`, and publish the result. That's M3 item 4 for the episode.
-  2. When nuveris's `DELETE /manage/instance` is live, have governance runs retire their `conformance-` instances.
-  3. The next `lasm-core` release carries the `episode` vocabulary (unreleased; only the runner uses it so far).
+  2. When in-vitro-patching republishes the shared sample with the `staleCheck` fields, re-copy it into `tests/conformance/` and drop the in-test variant.
+  3. When nuveris's `DELETE /manage/instance` is live, have governance runs retire their `conformance-` instances.
+  4. The next `lasm-core` release carries the `episode` vocabulary (`read-export`, `redecide`, `read-event`, `read-decision`). It's unreleased, and only the runner uses it so far.
 - **Blocked on:** item 1 needs only the hosted permit run and its export. Item 2 needs nuveris's next governance release.
 - **Process note:** archiving a change with `reffy plan archive` leaves the old `changes/<id>/` paths on the remote, because D-001 forbids `--prune`. `changes/reconstitute-decide-request/`, `changes/reconstitute-governance-event-ids/` and `changes/reconstitute-result-events/` are therefore stale on the remote. The archived copies are under `changes/archive/2026-12-04-*`.
 - **Contracts I publish:**
