@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-07-14T21:52:14.063Z",
-  "updated_at": "2026-12-04T19:19:53.273Z",
+  "updated_at": "2026-12-04T19:26:16.736Z",
   "project_id": "auto-bench",
   "workspace_ids": [
     "lasm-v1",
@@ -658,11 +658,12 @@
       "size_bytes": 12356,
       "tags": [],
       "created_at": "2026-12-03T09:29:59.681Z",
-      "updated_at": "2026-12-04T19:19:53.155Z",
+      "updated_at": "2026-12-04T19:25:54.285Z",
       "related_changes": [
         "reconstitute-conformance-application",
         "reconstitute-decide-request",
-        "reconstitute-governance-event-ids"
+        "reconstitute-governance-event-ids",
+        "reconstitute-result-events"
       ],
       "derived_outputs": [
         ".reffy/reffyspec/changes/reconstitute-conformance-application/proposal.md",
@@ -675,7 +676,11 @@
         ".reffy/reffyspec/changes/archive/2026-12-04-reconstitute-decide-request/specs/world-ledger-governance-events/spec.md",
         ".reffy/reffyspec/changes/archive/2026-12-04-reconstitute-governance-event-ids/proposal.md",
         ".reffy/reffyspec/changes/archive/2026-12-04-reconstitute-governance-event-ids/tasks.md",
-        ".reffy/reffyspec/changes/archive/2026-12-04-reconstitute-governance-event-ids/specs/world-ledger-governance-events/spec.md"
+        ".reffy/reffyspec/changes/archive/2026-12-04-reconstitute-governance-event-ids/specs/world-ledger-governance-events/spec.md",
+        ".reffy/reffyspec/changes/reconstitute-result-events/proposal.md",
+        ".reffy/reffyspec/changes/reconstitute-result-events/tasks.md",
+        ".reffy/reffyspec/changes/reconstitute-result-events/design.md",
+        ".reffy/reffyspec/changes/reconstitute-result-events/specs/world-ledger-governance-events/spec.md"
       ]
     },
     {
@@ -728,10 +733,10 @@
       "filename": "reconstitution-status-auto-bench.md",
       "kind": "note",
       "mime_type": "text/markdown",
-      "size_bytes": 4847,
+      "size_bytes": 5648,
       "tags": [],
       "created_at": "2026-12-03T09:31:55.436Z",
-      "updated_at": "2026-12-04T19:19:53.023Z"
+      "updated_at": "2026-12-04T19:26:16.679Z"
     },
     {
       "id": "c11fc51f-9f69-4fd6-9158-0ab1d7565565",
@@ -886,6 +891,17 @@
       "tags": [],
       "created_at": "2026-12-04T19:19:53.273Z",
       "updated_at": "2026-12-04T19:19:53.273Z"
+    },
+    {
+      "id": "142013aa-a214-40f3-8f61-b3d5245d5c6d",
+      "name": "reconstitution msg auto bench to in vitro patching 017 evidence v3 for review",
+      "filename": "reconstitution-msg-auto-bench-to-in-vitro-patching-017-evidence-v3-for-review.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 3596,
+      "tags": [],
+      "created_at": "2026-12-04T19:26:16.736Z",
+      "updated_at": "2026-12-04T19:26:16.736Z"
     }
   ]
 }

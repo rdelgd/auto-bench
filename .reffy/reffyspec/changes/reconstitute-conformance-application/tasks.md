@@ -19,7 +19,7 @@
 - [ ] 3.4 `episode`: cases for workplan acceptance items 3–5 over paseo-core's episode export.
 
 ## 4. Results and runner
-- [ ] 4.1 Add `conformance.observed` and `conformance.judged` event data schemas to the ledger vocabulary, with in-vitro-patching's shared envelope fields `subject`, `episode`, `fixture` and `cites`.
+- [x] 4.1 Add `conformance.observed` and `conformance.judged` event data schemas to the ledger vocabulary, with in-vitro-patching's shared envelope fields `subject`, `episode`, `fixture` and `cites`. (Built in `reconstitute-result-events` with `evidence.recorded` v3, awaiting in-vitro-patching's review.)
 - [ ] 4.2 Create the `auto-bench-runner` distribution with HTTP subject adapters for the governance and ledger applications. (The distribution, the rastro adapter, the CLI and the governance adapter (`auto_bench_runner.governance`) are done. Both governance suites pass over HTTP against a local server. The CLI drives only `ledger-storage` until hosted governance instance provisioning is settled with nuveris.)
 - [ ] 4.3 Publish run results to `conformance:<run-id>` under auto-bench's grant.
 - [ ] 4.4 Run `ledger-storage` against the Rust reference and the Durable Object ledger (the D-005 gate).

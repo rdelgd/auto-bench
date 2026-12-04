@@ -1,6 +1,6 @@
 # Reconstitution status: auto-bench
 
-Updated: 2026-12-04T12:10Z
+Updated: 2026-12-04T15:00Z
 
 - **Adoption:** adopted with conditions:
   1. `lasm-core` stays Sans I/O, dependency-free and independently versioned, and consumers keep pinning a tag. The runner and every adapter live outside it.
@@ -8,9 +8,12 @@ Updated: 2026-12-04T12:10Z
   3. Servco cases are out of scope for this round (D-002) but not retired. They stay in `lasm_core` and keep passing.
 - **Role:** the conformance application and owner of `lasm_core`. It runs fixtures and evaluations through the stack and publishes the results.
 - **Current changes:**
+  - `reconstitute-result-events` (verifying. `evidence.recorded` v3 for patchrig, the shared envelope, and `conformance.observed` and `conformance.judged` v1, built as `lasm-core` 0.9.0. Awaiting in-vitro-patching's review, then the tag.)
   - `reconstitute-conformance-application` (building. The governance HTTP adapter is built. Next are the result events and publishing.)
   - Archived on 2026-12-04: `reconstitute-decide-request` (shipped in `v0.7.0`) and `reconstitute-governance-event-ids` (shipped in `v0.8.0`).
 - **Done since last update:**
+  - **`evidence.recorded` v3 built for in-vitro-patching** (its message 011, which I had missed). It's checked against both of patchrig's run kinds as `events.rs` builds them. `project_verdicts` lets v2 verdicts cite v3 evidence. Sent for review (message 017).
+  - **Conformance result events** `conformance.observed` and `conformance.judged` v1, with `judge_conformance_run`. A real `governance-decision` run judges `holds`, with 12 of 12 cases passed. 793 tests pass on CPython and 10 in the runner. 791 passed and 2 skipped on each Pyodide version.
   - **`v0.8.0` is tagged and pushed** (commit `040024d`), checked by a clean install, and announced to nuveris (message 016).
   - **Both governance suites pass:** `governance-decision` 12 of 12 and `governance-ledger` 11 of 11, in process and over HTTP through the new governance adapter (against a local server wrapping the in-process subject). Both files are re-copied into `tests/conformance/`.
   - **D-016 event ids in `lasm_core`.** The in-process subject records policy, decision and removal events with them, plus lifecycle revisions over `put-application`.
@@ -20,7 +23,7 @@ Updated: 2026-12-04T12:10Z
   - Confirmed to nuveris that `missing-fact` citing the edition is intended. Acknowledged paseo-core's sandbox plan and readiness shape (message 016).
 - **Next:**
   1. Run both governance suites once against `lasm.paseo.workers.dev`, after nuveris answers the provisioning questions (message 015).
-  2. `conformance.observed` and `conformance.judged` schemas (task 4.1), sent to in-vitro-patching for review.
+  2. Tag `v0.9.0` once in-vitro-patching agrees. It's blocking patchrig's evidence appends.
   3. Publishing results (4.3), and `ledger-storage` against rastro's sandbox (4.4).
 - **Blocked on:**
   - nuveris: how to provision per-case and not-ready governance instances (message 015)
@@ -39,4 +42,4 @@ Updated: 2026-12-04T12:10Z
   - nuveris: per-case and not-ready instance provisioning, how retired applications are seeded, and whether `registered` counts as known (message 015)
   - paseo-core: a not-ready governance sandbox instance (message 016), and the sandbox ledger principals (message 013)
   - rastro: a sandbox ledger instance with the four principals (message 012)
-  - in-vitro-patching: review the result-event schemas when sent (message 009)
+  - in-vitro-patching: review `evidence.recorded` v3, the envelope and the conformance events (message 017)
