@@ -4,17 +4,17 @@
   "suite": "episode",
   "source": {
     "project": "auto-bench",
-    "reference": "reconstitution-workplan.md acceptance items 3-5; nuveris reconstitution-pinekin-permit-policy.md; in-vitro-patching reconstitution-witness-intake-sample.json (patchrig.episode-export/1); paseo-core reconstitute-pinekin-episode design and message 019 (evidence contract, two decision records)"
+    "reference": "reconstitution-workplan.md acceptance items 3-5; nuveris reconstitution-pinekin-permit-policy.md; in-vitro-patching reconstitution-witness-intake-sample.json (patchrig.episode-export/1); paseo-core reconstitute-pinekin-episode design and message 019 (evidence contract, two decision records); message 020 (staleCheck.decisionId and staleCheck.record)"
   },
   "draftNotes": [
     "The subject is one exported episode plus the Pinekin ledger it was recorded in. read-export reads the export. redecide re-derives governance's answer in process with lasm_core.decide_request from the export's editions and request, citing the original proposal's edition (cite: proposal) or the edition the stale check refreshed to (cite: refreshed). read-event reads one event by stream and version. read-decision finds a decision on a stream by its D-016 event id, decision:<decision id>. The two read calls need a ledger.read grant.",
-    "The evidence contract is paseo-core message 019: pinekin.permit.confirmed v1 carries commandId, invocationRef, traceId, decisionId, receiptId and, after a stale refresh, staleDecisionId. The export's decision is the final, non-stale record. The stale first decision is found through staleDecisionId.",
+    "The evidence contract is paseo-core messages 019 and 020: pinekin.permit.confirmed v1 carries commandId, invocationRef, traceId, decisionId, receiptId and, after a stale refresh, staleDecisionId. The export's decision.record is the final, non-stale decision, and staleCheck.decisionId and staleCheck.record name the stale first decision exactly. The two must be distinct: the suite requires the stale record to be stale and the final one not, so pointing both at one event fails.",
     "Not covered: acceptance item 5's seeded simulation replay and the device hand-off. paseo-core demonstrates those (message 019). An exact command retry adding no second confirmation event isn't checked either, because the suite can't tell 'no event' from 'not yet indexed'."
   ],
   "cases": [
     {
       "id": "amended-rule-catches-the-stale-proposal",
-      "description": "Acceptance item 3. The clerk proposed under edition 1 at tick 35. The Hearth Decree (edition 2) took effect at tick 40. At confirmation (tick 42) the game's stale check compared the proposal with edition 2, and the final decision denied under edition 2.",
+      "description": "Acceptance item 3. The clerk proposed under edition 1 at tick 35. The Hearth Decree (edition 2) took effect at tick 40. At confirmation (tick 42) the game's stale check compared the proposal with edition 2, and the final decision denied under edition 2. The stale check names the stale decision and its exact ledger record (paseo-core message 020).",
       "tags": [
         "m3:item-3"
       ],
@@ -54,6 +54,19 @@
                     "comparedWith": {
                       "streamId": "policy:pinekin.permit.issue.pinewick-hollow",
                       "streamVersion": 2
+                    },
+                    "decisionId": {
+                      "$any": "string"
+                    },
+                    "record": {
+                      "$partial": {
+                        "streamId": {
+                          "$any": "string"
+                        },
+                        "streamVersion": {
+                          "$any": "integer"
+                        }
+                      }
                     }
                   }
                 },
@@ -161,7 +174,7 @@
     },
     {
       "id": "decisions-policy-and-invocation-are-linked-in-rastro",
-      "description": "Acceptance item 4. The game's confirmation evidence links the command, invocation, trace, final decision, receipt and stale decision. Edition 2 is on the policy stream, and both decisions are on the game's application stream, written by governance (lasm-pinekin, D-017): the stale one citing edition 1, and the final one citing edition 2. The proposal's readAt is the game's seeded event.",
+      "description": "Acceptance item 4. The game's confirmation evidence links the command, invocation, trace, final decision, receipt and stale decision, and its staleDecisionId is the export's staleCheck.decisionId. Edition 2 is on the policy stream. Both decisions are where the export's two exact records say, on the game's application stream, written by governance (lasm-pinekin, D-017): the stale one citing edition 1 and stale, and the final one citing edition 2 and not stale. The stale decision's D-016 id resolves to its record. The proposal's readAt is the game's seeded event.",
       "tags": [
         "m3:item-4"
       ],
@@ -199,6 +212,23 @@
                         },
                         "streamVersion": {
                           "$bind": "decision_version"
+                        }
+                      }
+                    }
+                  }
+                },
+                "staleCheck": {
+                  "$partial": {
+                    "decisionId": {
+                      "$bind": "stale_decision_id"
+                    },
+                    "record": {
+                      "$partial": {
+                        "streamId": {
+                          "$ref": "decision_stream"
+                        },
+                        "streamVersion": {
+                          "$bind": "stale_version"
                         }
                       }
                     }
@@ -287,7 +317,7 @@
                         "$ref": "receipt_id"
                       },
                       "staleDecisionId": {
-                        "$bind": "stale_decision_id"
+                        "$ref": "stale_decision_id"
                       }
                     }
                   }
@@ -372,13 +402,13 @@
           }
         },
         {
-          "call": "read-decision",
+          "call": "read-event",
           "input": {
             "stream_id": {
               "$ref": "decision_stream"
             },
-            "decision_id": {
-              "$ref": "stale_decision_id"
+            "stream_version": {
+              "$ref": "stale_version"
             }
           },
           "expect": {
@@ -411,6 +441,33 @@
                       }
                     }
                   }
+                }
+              }
+            }
+          }
+        },
+        {
+          "call": "read-decision",
+          "input": {
+            "stream_id": {
+              "$ref": "decision_stream"
+            },
+            "decision_id": {
+              "$ref": "stale_decision_id"
+            }
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "$partial": {
+                "stream_id": {
+                  "$ref": "decision_stream"
+                },
+                "stream_version": {
+                  "$ref": "stale_version"
+                },
+                "event_id": {
+                  "$any": "string"
                 }
               }
             }

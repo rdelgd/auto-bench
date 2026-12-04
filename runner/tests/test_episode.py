@@ -16,8 +16,16 @@ from lasm_core.conformance_fixtures import validate_fixture_file
 ROOT = Path(__file__).parents[2]
 SUITE: dict[str, Any] = json.loads((ROOT / "fixtures" / "episode.json").read_text(encoding="utf-8"))
 SAMPLE_PATH = ROOT / "tests" / "conformance" / "pinekin-episode-sample.json"
-SAMPLE: dict[str, Any] = json.loads(SAMPLE_PATH.read_text(encoding="utf-8"))
+PLANTED: dict[str, Any] = json.loads(SAMPLE_PATH.read_text(encoding="utf-8"))
 P = "policy:pinekin.permit.issue.pinewick-hollow"
+# The planted sample predates paseo-core message 020. Until in-vitro-patching republishes it, add the
+# two staleCheck fields the producer contract now requires, with the values from in-vitro-patching
+# message 019's example: the stale decision one version before the final one on the same stream.
+SAMPLE: dict[str, Any] = copy.deepcopy(PLANTED)
+SAMPLE["staleCheck"].update(
+    decisionId="decision-0001-stale",
+    record={**PLANTED["decision"]["record"], "streamVersion": PLANTED["decision"]["record"]["streamVersion"] - 1},
+)
 
 
 def _append(ledger: RastroLedger, bearer: str, stream: str, version: int, event_id: str, event_type: str, schema: int, data: Any) -> None:
@@ -49,9 +57,9 @@ def _seed(endpoint: str, export: dict[str, Any], decision_writer: str = "t-lasm-
     record = export["decision"]["record"]
     for version in range(1, record["streamVersion"] - 1):
         _append(ledger, decision_writer, record["streamId"], version, f"decision:earlier-{version}", "decision.made", 1, {"earlier": version})
-    stale = _decision_data(export, "decision-0001-stale", "proposal")
+    stale = _decision_data(export, export["staleCheck"]["decisionId"], "proposal")
     final = _decision_data(export, export["decision"]["decisionId"], final_cite)
-    for version, data in ((record["streamVersion"] - 1, stale), (record["streamVersion"], final)):
+    for version, data in ((export["staleCheck"]["record"]["streamVersion"], stale), (record["streamVersion"], final)):
         assert validate_ledger_event_data("decision.made", 2, data)["valid"]
         _append(ledger, decision_writer, record["streamId"], version, f"decision:{data['decisionId']}", "decision.made", 2, data)
     # The game's episode stream: the seeded view at the proposal's readAt, then the confirmation.
@@ -145,3 +153,25 @@ def test_read_decision_pages_through_a_long_stream() -> None:
 def test_the_episode_envelope_names_the_export_by_digest() -> None:
     envelope = episode_envelope(SAMPLE_PATH)
     assert envelope["episodeId"] == "episode-pinekin-permit-0001" and envelope["exportDigest"].startswith("sha256:")
+
+
+def test_an_export_from_before_message_020_fails_the_stale_check() -> None:
+    assert "decisionId" not in PLANTED["staleCheck"]
+    assert _results(PLANTED)["amended-rule-catches-the-stale-proposal"]["result"] == "fail"
+
+
+def test_the_exports_stale_decision_must_be_the_evidences() -> None:
+    with serve() as endpoint:
+        _seed(endpoint, SAMPLE, evidence_extra={"staleDecisionId": "decision-other"})
+        linked = _results(SAMPLE, endpoint)["decisions-policy-and-invocation-are-linked-in-rastro"]
+    assert linked["result"] == "fail" and linked["failedStep"] == 1
+
+
+def test_a_stale_record_pointing_at_the_final_decision_fails() -> None:
+    wrong = copy.deepcopy(SAMPLE)
+    wrong["staleCheck"]["record"] = copy.deepcopy(wrong["decision"]["record"])
+    with serve() as endpoint:
+        _seed(endpoint, SAMPLE)
+        linked = _results(wrong, endpoint)["decisions-policy-and-invocation-are-linked-in-rastro"]
+    # Caught at the exact read of the stale record: the event there is the final decision.
+    assert linked["result"] == "fail" and linked["failedStep"] == 4 and linked["difference"]["path"] == "body.data.inline.decisionId"
