@@ -13,11 +13,18 @@ from auto_bench_runner.rastro import RastroLedger, run_file
 from fake_rastro import CREDENTIALS, serve
 from lasm_core.conformance_fixtures import validate_fixture_file
 
-SUITE: dict[str, Any] = json.loads((Path(__file__).parents[2] / "fixtures" / "ledger-storage.json").read_text(encoding="utf-8"))
+REPO = Path(__file__).parents[2]
+SUITE: dict[str, Any] = json.loads((REPO / "fixtures" / "ledger-storage.json").read_text(encoding="utf-8"))
 
 
 def test_the_suite_is_valid() -> None:
     assert validate_fixture_file(SUITE)["findings"] == []
+
+
+def test_the_published_contract_is_the_suite() -> None:
+    """Rastro acks the suite by its Reffy copy's digest, so the copy must be the suite byte for byte."""
+    published = REPO / ".reffy" / "artifacts" / "reconstitution-fixtures-ledger-storage.json"
+    assert published.read_bytes() == (REPO / "fixtures" / "ledger-storage.json").read_bytes()
 
 
 def test_a_correct_ledger_passes_every_case_and_seed() -> None:

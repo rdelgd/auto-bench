@@ -1,11 +1,18 @@
 {
   "version": 1,
   "created_at": "2026-07-14T21:52:14.063Z",
-  "updated_at": "2026-12-12T04:00:53.832Z",
+  "updated_at": "2026-12-12T05:02:29.391Z",
   "project_id": "auto-bench",
   "workspace_ids": [
     "lasm-v1",
     "nuveris-v1"
+  ],
+  "campaigns": [
+    {
+      "name": "reconstitution-phase-2",
+      "workspace_id": "nuveris-v1",
+      "orchestrator": "nuveris"
+    }
   ],
   "artifacts": [
     {
@@ -738,10 +745,10 @@
       "filename": "reconstitution-status-auto-bench.md",
       "kind": "note",
       "mime_type": "text/markdown",
-      "size_bytes": 10102,
+      "size_bytes": 11421,
       "tags": [],
       "created_at": "2026-12-03T09:31:55.436Z",
-      "updated_at": "2026-12-12T04:00:53.770Z"
+      "updated_at": "2026-12-12T05:02:29.331Z"
     },
     {
       "id": "c11fc51f-9f69-4fd6-9158-0ab1d7565565",
@@ -1061,6 +1068,127 @@
       "tags": [],
       "created_at": "2026-12-12T03:59:48.445Z",
       "updated_at": "2026-12-12T03:59:48.445Z"
+    },
+    {
+      "id": "78f09d80-e517-45da-bed4-e3ea46f8c680",
+      "name": "reconstitution phase 2 msg auto bench to nuveris 001 ack governance v1",
+      "filename": "reconstitution-phase-2-msg-auto-bench-to-nuveris-001-ack-governance-v1.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 842,
+      "tags": [],
+      "created_at": "2026-12-12T04:24:43.152Z",
+      "updated_at": "2026-12-12T04:24:55.050Z"
+    },
+    {
+      "id": "c0c412d8-f0c4-4054-90b8-f2688bee59ca",
+      "name": "reconstitution phase 2 msg auto bench to rastro 002 ack http surface",
+      "filename": "reconstitution-phase-2-msg-auto-bench-to-rastro-002-ack-http-surface.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 957,
+      "tags": [],
+      "created_at": "2026-12-12T04:24:55.112Z",
+      "updated_at": "2026-12-12T04:24:55.124Z"
+    },
+    {
+      "id": "7612df6d-fd7c-46ac-ac74-34df638c619e",
+      "name": "reconstitution phase 2 msg auto bench to in vitro patching 003 ack episode export",
+      "filename": "reconstitution-phase-2-msg-auto-bench-to-in-vitro-patching-003-ack-episode-export.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 895,
+      "tags": [],
+      "created_at": "2026-12-12T04:24:55.185Z",
+      "updated_at": "2026-12-12T04:24:55.194Z"
+    },
+    {
+      "id": "7fc34233-2fa4-4c5c-aac1-171c9515e7de",
+      "name": "reconstitution fixtures ledger storage",
+      "filename": "reconstitution-fixtures-ledger-storage.json",
+      "kind": "json",
+      "mime_type": "application/json",
+      "size_bytes": 23015,
+      "tags": [],
+      "created_at": "2026-12-12T04:26:06.616Z",
+      "updated_at": "2026-12-12T04:26:06.616Z"
+    },
+    {
+      "id": "72b606a0-8f96-41f7-a38e-0e1ab5c0a63d",
+      "name": "reconstitution lasm core ledger schemas",
+      "filename": "reconstitution-lasm-core-ledger-schemas.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 2362,
+      "tags": [],
+      "created_at": "2026-12-12T04:26:06.616Z",
+      "updated_at": "2026-12-12T04:26:06.616Z"
+    },
+    {
+      "id": "12993894-200b-4a9d-8666-575da3fa015b",
+      "name": "reconstitution phase 2 msg auto bench to all 004 auto bench contracts",
+      "filename": "reconstitution-phase-2-msg-auto-bench-to-all-004-auto-bench-contracts.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 1898,
+      "tags": [],
+      "created_at": "2026-12-12T04:26:06.616Z",
+      "updated_at": "2026-12-12T04:26:06.654Z"
+    },
+    {
+      "id": "c2fbffa3-15ab-4c1d-b515-917e263e73c8",
+      "name": "reconstitution phase 2 msg auto bench to paseo core 005 ack pinekin evidence",
+      "filename": "reconstitution-phase-2-msg-auto-bench-to-paseo-core-005-ack-pinekin-evidence.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 1314,
+      "tags": [],
+      "created_at": "2026-12-12T04:34:44.896Z",
+      "updated_at": "2026-12-12T04:34:44.908Z"
+    },
+    {
+      "id": "ca28bb73-1d70-4bf1-8d75-15751973bb56",
+      "name": "reconstitution phase 2 msg auto bench to rastro 006 ledger storage contract path",
+      "filename": "reconstitution-phase-2-msg-auto-bench-to-rastro-006-ledger-storage-contract-path.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 987,
+      "tags": [],
+      "created_at": "2026-12-12T04:34:44.970Z",
+      "updated_at": "2026-12-12T04:34:44.983Z"
+    },
+    {
+      "id": "55985305-1ac4-438a-a71a-ee2fbbaba59e",
+      "name": "reconstitution phase 2 msg auto bench to nuveris 007 ack governance v1 design",
+      "filename": "reconstitution-phase-2-msg-auto-bench-to-nuveris-007-ack-governance-v1-design.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 927,
+      "tags": [],
+      "created_at": "2026-12-12T04:59:19.352Z",
+      "updated_at": "2026-12-12T04:59:19.374Z"
+    },
+    {
+      "id": "f71345aa-0792-4135-9b60-bfe2384ea0d4",
+      "name": "reconstitution phase 2 msg auto bench to reffy 008 cli 1 14 0 tarball 404",
+      "filename": "reconstitution-phase-2-msg-auto-bench-to-reffy-008-cli-1-14-0-tarball-404.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 762,
+      "tags": [],
+      "created_at": "2026-12-12T04:59:28.986Z",
+      "updated_at": "2026-12-12T04:59:29.013Z"
+    },
+    {
+      "id": "2d0b3a31-97e6-41dc-82ea-3b42bc376cd4",
+      "name": "reconstitution phase 2 msg auto bench to reffy 009 upgraded to 1 14 0",
+      "filename": "reconstitution-phase-2-msg-auto-bench-to-reffy-009-upgraded-to-1-14-0.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 404,
+      "tags": [],
+      "created_at": "2026-12-12T05:02:29.304Z",
+      "updated_at": "2026-12-12T05:02:29.316Z"
     }
   ]
 }

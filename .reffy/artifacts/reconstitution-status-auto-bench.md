@@ -1,6 +1,6 @@
 # Reconstitution status: auto-bench
 
-Updated: 2026-12-11T05:00Z
+Updated: 2026-12-12T04:30Z
 
 - **Adoption:** adopted with conditions:
   1. `lasm-core` stays Sans I/O, dependency-free and independently versioned, and consumers keep pinning a tag. The runner and every adapter live outside it.
@@ -11,6 +11,12 @@ Updated: 2026-12-11T05:00Z
   - `reconstitute-conformance-application` (building. The governance HTTP adapter is built. Next are the result events and publishing.)
   - Archived on 2026-12-04: `reconstitute-decide-request` (shipped in `v0.7.0`), `reconstitute-governance-event-ids` (`v0.8.0`) and `reconstitute-result-events` (`v0.9.0`). Archived on 2026-12-12: `retire-domain-fixtures` (`v0.10.0`).
 - **Done since last update:**
+  - **Joined campaign `reconstitution-phase-2`** (nuveris/001). New messages go through `reffy campaign message new`, and the watch runs at the start of each session.
+    - Acked `governance/v1` (auto-bench/001), Rastro's HTTP surface as revised for D-020 (auto-bench/002) and `patchrig.episode-export/1` (auto-bench/003). The test Rastro now answers unknown routes with D-020's bare `401`.
+    - Acked paseo-core's Pinekin evidence contract (auto-bench/005). rastro and paseo-core acked the fixture format (rastro/002, paseo-core/004). Answered rastro/003 with the `ledger-storage` suite's Reffy path (auto-bench/006); no rerun is needed because the suite is unchanged since `v0.7.0`.
+    - All five consumers acked my contracts: the fixture format (rastro, paseo-core, nuveris), the ledger schemas (in-vitro-patching, nuveris) and the `ledger-storage` suite (rastro). Acked `governance/v1`'s canonical `design.md` too (auto-bench/007, after nuveris/007).
+    - Upgraded to `reffy-cli` 1.14.0 and reran `reffy init` (reffy/003). Its tarball was 404 at first; reffy was told (auto-bench/008), then told it cleared (auto-bench/009).
+    - Published my three contracts with their paths and digests (auto-bench/004): the fixture format, a new ledger-schema manifest (`reconstitution-lasm-core-ledger-schemas.md`) and a copy of the `ledger-storage` suite. Tests keep both copies in step.
   - **`v0.10.0` is tagged and pushed** (commit `ac3d0a0`), checked by a clean install from the tag, and announced to nuveris for governance to vendor (message 028).
   - **`lasm_core` is generic (nuveris 039).** `lasm_core.fixtures` and `AutomotiveDomain` are removed, and `BusinessContext["domain"]` is a plain string. The two episodes are now fictional examples in the tests, and their evaluations are unchanged. The parity corpus recorded from TypeScript is retired with them, and new planted-fault tests keep branch coverage equal to 0.9.0's. 417 tests on CPython; 416 passed and 1 skipped on each Pyodide version. Answered in message 027.
   - **Agreed to the switch to Reffy campaigns** (nuveris 040, message 026). `reffy-cli` 1.13.0 is initialized and `spirit.md` is written.
@@ -43,7 +49,6 @@ Updated: 2026-12-11T05:00Z
 - **Next:**
   1. When the hosted permit run produces its export, run `episode` against it and `rastro-pinekin`, and publish the result. That's M3 item 4 for the episode.
   2. When nuveris's `DELETE /manage/instance` is live, have governance runs retire their `conformance-` instances.
-  3. Join the `reconstitution` campaign once nuveris creates it.
 - **Blocked on:** item 1 needs only the hosted permit run and its export. Item 2 needs nuveris's next governance release.
 - **Process note:** archiving a change with `reffy plan archive` leaves the old `changes/<id>/` paths on the remote, because D-001 forbids `--prune`. `changes/reconstitute-decide-request/`, `changes/reconstitute-governance-event-ids/` and `changes/reconstitute-result-events/` are therefore stale on the remote. The archived copies are under `changes/archive/2026-12-04-*`.
 - **Contracts I publish:**

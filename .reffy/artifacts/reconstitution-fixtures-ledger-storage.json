@@ -1,0 +1,882 @@
+{
+  "format": "lasm-conformance-fixtures",
+  "formatVersion": 1,
+  "suite": "ledger-storage",
+  "source": {
+    "project": "auto-bench",
+    "reference": "rastro: ledger-storage-conformance and world-ledger deltas in reconstitute-hosted-ledger; reconstitution-rastro-http-surface.md",
+    "cases": "src/ledger/conformance.rs and tests/http_api.rs in the rastro repo"
+  },
+  "draftNotes": [
+    "Run against a fresh sandbox ledger per run. Principals: default and writer-b hold ledger.append on (test, probe.appended); witness holds ledger.append on (test, probe.appended) only; the reader holds ledger.read. Stream kind test must be registered."
+  ],
+  "cases": [
+    {
+      "id": "per-stream-order-has-no-gaps",
+      "description": "Appends land at consecutive stream versions, and a stream read returns them in order.",
+      "steps": [
+        {
+          "call": "append",
+          "input": {
+            "stream_id": "test:order",
+            "expected_version": 0,
+            "events": [
+              {
+                "event_id": "order-1",
+                "type": "probe.appended",
+                "schema_version": 1,
+                "data": {
+                  "inline": {
+                    "probe": "order-1"
+                  }
+                }
+              },
+              {
+                "event_id": "order-2",
+                "type": "probe.appended",
+                "schema_version": 1,
+                "data": {
+                  "inline": {
+                    "probe": "order-2"
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "first_version": 1,
+              "last_version": 2,
+              "replayed": false
+            }
+          }
+        },
+        {
+          "call": "append",
+          "input": {
+            "stream_id": "test:order",
+            "expected_version": 2,
+            "events": [
+              {
+                "event_id": "order-3",
+                "type": "probe.appended",
+                "schema_version": 1,
+                "data": {
+                  "inline": {
+                    "probe": "order-3"
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "first_version": 3,
+              "last_version": 3,
+              "replayed": false
+            }
+          }
+        },
+        {
+          "call": "read-stream",
+          "input": {
+            "stream_id": "test:order",
+            "from_version": 1
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "events": [
+                {
+                  "$partial": {
+                    "stream_id": "test:order",
+                    "stream_version": 1
+                  }
+                },
+                {
+                  "$partial": {
+                    "stream_id": "test:order",
+                    "stream_version": 2
+                  }
+                },
+                {
+                  "$partial": {
+                    "stream_id": "test:order",
+                    "stream_version": 3
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "expected-version-conflict-writes-nothing",
+      "description": "An append at a stale expected version is a conflict, and no event from its batch is stored.",
+      "steps": [
+        {
+          "call": "append",
+          "input": {
+            "stream_id": "test:conflict",
+            "expected_version": 0,
+            "events": [
+              {
+                "event_id": "conflict-1",
+                "type": "probe.appended",
+                "schema_version": 1,
+                "data": {
+                  "inline": {
+                    "probe": "conflict-1"
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "first_version": 1,
+              "last_version": 1,
+              "replayed": false
+            }
+          }
+        },
+        {
+          "call": "append",
+          "input": {
+            "stream_id": "test:conflict",
+            "expected_version": 0,
+            "events": [
+              {
+                "event_id": "conflict-2",
+                "type": "probe.appended",
+                "schema_version": 1,
+                "data": {
+                  "inline": {
+                    "probe": "conflict-2"
+                  }
+                }
+              },
+              {
+                "event_id": "conflict-3",
+                "type": "probe.appended",
+                "schema_version": 1,
+                "data": {
+                  "inline": {
+                    "probe": "conflict-3"
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "outcome": "conflict",
+            "body": {
+              "$partial": {
+                "error": "version_conflict"
+              }
+            }
+          }
+        },
+        {
+          "call": "read-stream",
+          "input": {
+            "stream_id": "test:conflict",
+            "from_version": 1
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "events": [
+                {
+                  "$partial": {
+                    "stream_id": "test:conflict",
+                    "stream_version": 1
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "retry-after-lost-acknowledgement-returns-the-original",
+      "description": "Re-sending a committed batch at the same expected version returns the original versions as a replay, not a conflict.",
+      "steps": [
+        {
+          "call": "append",
+          "input": {
+            "stream_id": "test:retry",
+            "expected_version": 0,
+            "events": [
+              {
+                "event_id": "retry-1",
+                "type": "probe.appended",
+                "schema_version": 1,
+                "data": {
+                  "inline": {
+                    "probe": "retry-1"
+                  }
+                }
+              },
+              {
+                "event_id": "retry-2",
+                "type": "probe.appended",
+                "schema_version": 1,
+                "data": {
+                  "inline": {
+                    "probe": "retry-2"
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "first_version": 1,
+              "last_version": 2,
+              "replayed": false
+            }
+          }
+        },
+        {
+          "call": "append",
+          "input": {
+            "stream_id": "test:retry",
+            "expected_version": 0,
+            "events": [
+              {
+                "event_id": "retry-1",
+                "type": "probe.appended",
+                "schema_version": 1,
+                "data": {
+                  "inline": {
+                    "probe": "retry-1"
+                  }
+                }
+              },
+              {
+                "event_id": "retry-2",
+                "type": "probe.appended",
+                "schema_version": 1,
+                "data": {
+                  "inline": {
+                    "probe": "retry-2"
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "first_version": 1,
+              "last_version": 2,
+              "replayed": true
+            }
+          }
+        },
+        {
+          "call": "read-stream",
+          "input": {
+            "stream_id": "test:retry",
+            "from_version": 1
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "events": [
+                {
+                  "$partial": {
+                    "stream_id": "test:retry",
+                    "stream_version": 1
+                  }
+                },
+                {
+                  "$partial": {
+                    "stream_id": "test:retry",
+                    "stream_version": 2
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "changed-contents-are-rejected",
+      "description": "A recorded event id re-sent with different contents is an idempotency mismatch.",
+      "steps": [
+        {
+          "call": "append",
+          "input": {
+            "stream_id": "test:changed",
+            "expected_version": 0,
+            "events": [
+              {
+                "event_id": "changed-1",
+                "type": "probe.appended",
+                "schema_version": 1,
+                "data": {
+                  "inline": {
+                    "n": 1
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "first_version": 1,
+              "last_version": 1,
+              "replayed": false
+            }
+          }
+        },
+        {
+          "call": "append",
+          "input": {
+            "stream_id": "test:changed",
+            "expected_version": 0,
+            "events": [
+              {
+                "event_id": "changed-1",
+                "type": "probe.appended",
+                "schema_version": 1,
+                "data": {
+                  "inline": {
+                    "n": 2
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "outcome": "idempotency-mismatch",
+            "body": {
+              "$partial": {
+                "error": "idempotency_mismatch"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "another-principals-resend-is-rejected",
+      "description": "An identical event re-sent by another authorized principal is a mismatch, not a replay.",
+      "steps": [
+        {
+          "call": "append",
+          "input": {
+            "stream_id": "test:principal",
+            "expected_version": 0,
+            "events": [
+              {
+                "event_id": "principal-1",
+                "type": "probe.appended",
+                "schema_version": 1,
+                "data": {
+                  "inline": {
+                    "probe": "principal-1"
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "first_version": 1,
+              "last_version": 1,
+              "replayed": false
+            }
+          }
+        },
+        {
+          "call": "append",
+          "input": {
+            "stream_id": "test:principal",
+            "expected_version": 0,
+            "events": [
+              {
+                "event_id": "principal-1",
+                "type": "probe.appended",
+                "schema_version": 1,
+                "data": {
+                  "inline": {
+                    "probe": "principal-1"
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "outcome": "idempotency-mismatch",
+            "body": {
+              "$partial": {
+                "error": "idempotency_mismatch"
+              }
+            }
+          },
+          "credential": "writer-b"
+        }
+      ]
+    },
+    {
+      "id": "partial-overlap-is-rejected",
+      "description": "A batch that partly overlaps recorded events is rejected, and nothing new is written.",
+      "steps": [
+        {
+          "call": "append",
+          "input": {
+            "stream_id": "test:partial",
+            "expected_version": 0,
+            "events": [
+              {
+                "event_id": "partial-1",
+                "type": "probe.appended",
+                "schema_version": 1,
+                "data": {
+                  "inline": {
+                    "probe": "partial-1"
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "first_version": 1,
+              "last_version": 1,
+              "replayed": false
+            }
+          }
+        },
+        {
+          "call": "append",
+          "input": {
+            "stream_id": "test:partial",
+            "expected_version": 0,
+            "events": [
+              {
+                "event_id": "partial-1",
+                "type": "probe.appended",
+                "schema_version": 1,
+                "data": {
+                  "inline": {
+                    "probe": "partial-1"
+                  }
+                }
+              },
+              {
+                "event_id": "partial-2",
+                "type": "probe.appended",
+                "schema_version": 1,
+                "data": {
+                  "inline": {
+                    "probe": "partial-2"
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "outcome": "idempotency-mismatch",
+            "body": {
+              "$partial": {
+                "error": "partial_replay"
+              }
+            }
+          }
+        },
+        {
+          "call": "read-stream",
+          "input": {
+            "stream_id": "test:partial",
+            "from_version": 1
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "events": [
+                {
+                  "$partial": {
+                    "stream_id": "test:partial",
+                    "stream_version": 1
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "events-are-immutable",
+      "description": "There is no operation that updates or deletes an event.",
+      "steps": [
+        {
+          "call": "append",
+          "input": {
+            "stream_id": "test:immutable",
+            "expected_version": 0,
+            "events": [
+              {
+                "event_id": "immutable-1",
+                "type": "probe.appended",
+                "schema_version": 1,
+                "data": {
+                  "inline": {
+                    "n": 1
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "first_version": 1,
+              "last_version": 1,
+              "replayed": false
+            }
+          }
+        },
+        {
+          "call": "mutate",
+          "input": {
+            "method": "PUT",
+            "stream_id": "test:immutable"
+          },
+          "expect": {
+            "outcome": "unsupported"
+          }
+        },
+        {
+          "call": "mutate",
+          "input": {
+            "method": "PATCH",
+            "stream_id": "test:immutable"
+          },
+          "expect": {
+            "outcome": "unsupported"
+          }
+        },
+        {
+          "call": "mutate",
+          "input": {
+            "method": "DELETE",
+            "stream_id": "test:immutable"
+          },
+          "expect": {
+            "outcome": "unsupported"
+          }
+        },
+        {
+          "call": "read-stream",
+          "input": {
+            "stream_id": "test:immutable",
+            "from_version": 1
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "events": [
+                {
+                  "$partial": {
+                    "stream_version": 1,
+                    "data": {
+                      "inline": {
+                        "n": 1
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-event-id-on-two-streams",
+      "description": "Event ids are unique within a stream: the same id on another stream is a separate event.",
+      "steps": [
+        {
+          "call": "append",
+          "input": {
+            "stream_id": "test:twin-a",
+            "expected_version": 0,
+            "events": [
+              {
+                "event_id": "twin",
+                "type": "probe.appended",
+                "schema_version": 1,
+                "data": {
+                  "inline": {
+                    "probe": "twin"
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "first_version": 1,
+              "last_version": 1,
+              "replayed": false
+            }
+          }
+        },
+        {
+          "call": "append",
+          "input": {
+            "stream_id": "test:twin-b",
+            "expected_version": 0,
+            "events": [
+              {
+                "event_id": "twin",
+                "type": "probe.appended",
+                "schema_version": 1,
+                "data": {
+                  "inline": {
+                    "probe": "twin"
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "first_version": 1,
+              "last_version": 1,
+              "replayed": false
+            }
+          }
+        },
+        {
+          "call": "read-stream",
+          "input": {
+            "stream_id": "test:twin-b",
+            "from_version": 1
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "events": [
+                {
+                  "$partial": {
+                    "stream_id": "test:twin-b",
+                    "stream_version": 1
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "unauthorized-appends-write-nothing",
+      "description": "No credential, a credential the ledger never issued, and a grant that doesn't cover the event type are all refused.",
+      "steps": [
+        {
+          "call": "append",
+          "input": {
+            "stream_id": "test:auth",
+            "expected_version": 0,
+            "events": [
+              {
+                "event_id": "auth-1",
+                "type": "probe.appended",
+                "schema_version": 1,
+                "data": {
+                  "inline": {
+                    "probe": "auth-1"
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "outcome": "unauthorized"
+          },
+          "credential": "none"
+        },
+        {
+          "call": "append",
+          "input": {
+            "stream_id": "test:auth",
+            "expected_version": 0,
+            "events": [
+              {
+                "event_id": "auth-1",
+                "type": "probe.appended",
+                "schema_version": 1,
+                "data": {
+                  "inline": {
+                    "probe": "auth-1"
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "outcome": "unauthorized"
+          },
+          "credential": "wrong"
+        },
+        {
+          "call": "append",
+          "input": {
+            "stream_id": "policy:conformance-probe",
+            "expected_version": 0,
+            "events": [
+              {
+                "event_id": "auth-2",
+                "type": "policy.accepted",
+                "schema_version": 1,
+                "data": {
+                  "inline": {}
+                }
+              }
+            ]
+          },
+          "expect": {
+            "outcome": "unauthorized",
+            "body": {
+              "$partial": {
+                "error": "forbidden"
+              }
+            }
+          },
+          "credential": "witness"
+        },
+        {
+          "call": "read-stream",
+          "input": {
+            "stream_id": "test:auth",
+            "from_version": 1
+          },
+          "expect": {
+            "outcome": "ok",
+            "body": {
+              "events": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "invalid-input-is-rejected",
+      "description": "An unregistered stream kind and a reserved event id are invalid, not retryable.",
+      "steps": [
+        {
+          "call": "append",
+          "input": {
+            "stream_id": "widget:42",
+            "expected_version": 0,
+            "events": [
+              {
+                "event_id": "widget-1",
+                "type": "probe.appended",
+                "schema_version": 1,
+                "data": {
+                  "inline": {
+                    "probe": "widget-1"
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "outcome": "invalid",
+            "body": {
+              "$partial": {
+                "error": "invalid_request"
+              }
+            }
+          }
+        },
+        {
+          "call": "append",
+          "input": {
+            "stream_id": "test:reserved",
+            "expected_version": 0,
+            "events": [
+              {
+                "event_id": "evidence/2:e1/5:paseo/0",
+                "type": "probe.appended",
+                "schema_version": 1,
+                "data": {
+                  "inline": {
+                    "probe": "evidence/2:e1/5:paseo/0"
+                  }
+                }
+              }
+            ]
+          },
+          "expect": {
+            "outcome": "invalid",
+            "body": {
+              "$partial": {
+                "error": "invalid_request"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "concurrent-streams-keep-global-reads-safe",
+      "description": "Writers append to their own streams concurrently, some retrying, while a reader polls the global log. Every committed event is eventually indexed.",
+      "schedule": {
+        "writers": [
+          {
+            "stream": "test:lane-a",
+            "eventType": "probe.appended",
+            "batches": 6,
+            "batchSize": 2,
+            "retryEvery": 3
+          },
+          {
+            "stream": "test:lane-b",
+            "eventType": "probe.appended",
+            "batches": 8
+          },
+          {
+            "stream": "test:lane-c",
+            "eventType": "probe.appended",
+            "batches": 4,
+            "batchSize": 3,
+            "principal": "writer-b"
+          }
+        ],
+        "seeds": [
+          1,
+          7,
+          42
+        ],
+        "invariants": [
+          "per-stream-gapless",
+          "no-global-skip",
+          "global-complete",
+          "idempotent-retry"
+        ],
+        "maxDelayMs": 25,
+        "pollLimit": 5
+      }
+    }
+  ]
+}

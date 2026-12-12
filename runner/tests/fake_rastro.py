@@ -1,6 +1,7 @@
 """An in-memory rastro behind real HTTP, following ``reconstitution-rastro-http-surface.md``.
 
-It exists to test the adapter and the suite, not to stand in for rastro. ``faulty=True`` makes
+It exists to test the adapter and the suite, not to stand in for rastro. As under D-020, an unknown
+route gets the entry point's bare ``401``; there is no ``404``. ``faulty=True`` makes
 every third global position visible only after a delay, so readers can see a later position
 before an earlier one: the deliberately faulty reference the suite must fail against.
 """
@@ -120,6 +121,9 @@ def _handler(ledger: Ledger) -> type[BaseHTTPRequestHandler]:
             self.end_headers()
             self.wfile.write(payload)
 
+        def _unknown_route(self) -> None:
+            self._send(401, {"error": "unauthenticated"})
+
         def _grant(self) -> Grant | None:
             header = self.headers.get("Authorization", "")
             return GRANTS.get(header.removeprefix("Bearer ")) if header.startswith("Bearer ") else None
@@ -136,7 +140,7 @@ def _handler(ledger: Ledger) -> type[BaseHTTPRequestHandler]:
             stream_id, _ = self._route()
             grant = self._grant()
             if not stream_id:
-                return self._send(404, {"error": "not_found", "message": "No route."})
+                return self._unknown_route()
             if grant is None:
                 return self._send(401, {"error": "unauthenticated", "message": "No credential."})
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
@@ -146,7 +150,7 @@ def _handler(ledger: Ledger) -> type[BaseHTTPRequestHandler]:
             stream_id, query = self._route()
             grant = self._grant()
             if stream_id is None:
-                return self._send(404, {"error": "not_found", "message": "No route."})
+                return self._unknown_route()
             if grant is None:
                 return self._send(401, {"error": "unauthenticated", "message": "No credential."})
             if not grant.reads:
@@ -159,7 +163,9 @@ def _handler(ledger: Ledger) -> type[BaseHTTPRequestHandler]:
 
         def _immutable(self) -> None:
             stream_id, _ = self._route()
-            self._send(405 if stream_id else 404, {"error": "method_not_allowed" if stream_id else "not_found", "message": "Events are immutable."})
+            if not stream_id:
+                return self._unknown_route()
+            self._send(405, {"error": "method_not_allowed", "message": "Events are immutable."})
 
         do_PUT = do_PATCH = do_DELETE = _immutable
 
