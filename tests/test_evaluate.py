@@ -3,9 +3,10 @@ from __future__ import annotations
 from typing import Any
 
 import lasm_core
-from lasm_core import evaluate_conformance, fixtures
-from lasm_core.fixtures import routine_maintenance_conformance_case as base_case
-from lasm_core.fixtures import routine_maintenance_evaluation
+import lasm_examples
+from lasm_core import evaluate_conformance
+from lasm_examples import study_room_conformance_case as base_case
+from lasm_examples import study_room_evaluation
 
 
 def dimension(evaluation: Any, name: str) -> Any:
@@ -13,9 +14,9 @@ def dimension(evaluation: Any, name: str) -> Any:
 
 
 def test_fixture_evaluates_a_complete_lasm_episode_without_io_dependencies() -> None:
-    assert routine_maintenance_evaluation["valid"] is True
-    assert routine_maintenance_evaluation["conformant"] is True
-    assert [(result["dimension"], result["status"]) for result in routine_maintenance_evaluation["dimensions"]] == [
+    assert study_room_evaluation["valid"] is True
+    assert study_room_evaluation["conformant"] is True
+    assert [(result["dimension"], result["status"]) for result in study_room_evaluation["dimensions"]] == [
         ("intent-fidelity", "pass"),
         ("semantic-fidelity", "pass"),
         ("reality-model-validity", "pass"),
@@ -27,22 +28,22 @@ def test_fixture_evaluates_a_complete_lasm_episode_without_io_dependencies() -> 
     ]
     assert all(
         reference.startswith("trace:")
-        for result in routine_maintenance_evaluation["dimensions"]
+        for result in study_room_evaluation["dimensions"]
         for finding in result["findings"]
         for reference in finding["evidenceRefs"]
     )
 
 
-def test_public_exports_expose_the_lasm_models_conformance_evaluator_and_fixture() -> None:
+def test_public_exports_expose_the_lasm_models_and_conformance_evaluator() -> None:
     assert lasm_core.evaluate_conformance is evaluate_conformance
-    assert len(lasm_core.logical_assembly_entries(fixtures.service_scheduling_assembly)) == 10
-    assert fixtures.routine_maintenance_conformance_case is base_case
+    assert len(lasm_core.logical_assembly_entries(lasm_examples.room_booking_assembly)) == 10
+    assert lasm_examples.study_room_conformance_case is base_case
 
 
 def test_evaluation_explains_missing_confirmation_and_control_primitive() -> None:
     trace = [
         event for event in base_case["trace"]
-        if event["type"] != "human.confirmation_received" and event.get("subjectId") != "tool.create-appointment"
+        if event["type"] != "human.confirmation_received" and event.get("subjectId") != "tool.create-booking"
     ]
     evaluation = evaluate_conformance({**base_case, "trace": trace})
     governance = dimension(evaluation, "governance")
@@ -85,14 +86,14 @@ def test_reality_model_validity_identifies_stale_assembly_provenance() -> None:
 
 def test_reality_coverage_attributes_a_lossy_projection() -> None:
     def lossy(resource: Any) -> Any:
-        if resource["id"] != "resource.vehicle-eligibility":
+        if resource["id"] != "resource.member-eligibility":
             return resource
         projection = resource["projection"]
         return {
             **resource,
             "projection": {
                 **projection,
-                "assemblyEntryIds": [id for id in projection["assemblyEntryIds"] if id != "relation.appointment-requires-eligibility"],
+                "assemblyEntryIds": [id for id in projection["assemblyEntryIds"] if id != "relation.booking-requires-eligibility"],
             },
         }
 
@@ -103,7 +104,7 @@ def test_reality_coverage_attributes_a_lossy_projection() -> None:
     assert any(
         finding["code"] == "coverage.assembly_entry_not_projected"
         and finding.get("attribution") == "projection"
-        and "relation.appointment-requires-eligibility" in finding["assemblyEntryIds"]
+        and "relation.booking-requires-eligibility" in finding["assemblyEntryIds"]
         for finding in coverage["findings"]
     )
 
@@ -114,15 +115,15 @@ def test_state_evaluation_rejects_prohibited_transitions_and_outcomes() -> None:
         {
             "type": "state.transition_committed",
             "sequence": 41,
-            "actorId": "appointment-system",
-            "subjectId": "transition.create-unconfirmed-appointment",
-            "evidence": {"appointmentStatus": "created"},
+            "actorId": "booking-system",
+            "subjectId": "transition.create-unconfirmed-booking",
+            "evidence": {"bookingStatus": "created"},
         },
         {
             "type": "outcome.observed",
             "sequence": 42,
             "actorId": "auto-bench",
-            "subjectId": "outcome.unconfirmed-appointment-created",
+            "subjectId": "outcome.unconfirmed-booking-created",
             "evidence": {"consent": "unconfirmed"},
         },
     ]

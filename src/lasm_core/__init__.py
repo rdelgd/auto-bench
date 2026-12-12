@@ -137,7 +137,6 @@ from .operational_state import (
     TransitionDisposition,
 )
 from .scenario import (
-    AutomotiveDomain,
     BusinessContext,
     EvaluationExpectations,
     ExpectedControlSurfaces,
@@ -201,7 +200,7 @@ from .verdict import (
 )
 from .weight_patch import WeightPatchDescriptor
 
-__version__ = "0.9.0"
+__version__ = "0.10.0"
 
 __all__ = [
     "AGENTIC_EVENT_TYPES",
@@ -224,7 +223,6 @@ __all__ = [
     "ApplicationRemovedData",
     "ApplicationState",
     "ApprovalFlow",
-    "AutomotiveDomain",
     "BusinessContext",
     "CannotTellReason",
     "CaseCounts",

@@ -177,12 +177,6 @@ application, never as a real one.
    application type and Rastro's writer grant exist.
 6. The `episode` suite against the hosted deployment (M3).
 
-## Out of scope this round
-
-Servco cases and the automotive fixtures stay in `lasm_core` and keep
-passing. D-002 puts them out of scope for this round. It doesn't retire
-them.
-
 ## Revisions
 
 **2026-12-03, after nuveris 006 and rastro 003:**
@@ -242,3 +236,7 @@ them.
   The case is then `cannot-tell`.
 - Governance's recorded event ids are D-016's readable keys, from
   `lasm_core.policy_event_id`, `decision_event_id` and `removal_event_id`.
+
+**2026-12-11, after nuveris 039:**
+- `lasm_core` is generic and has no reference domain. Its domain
+  fixtures and cases are retired in its next release.

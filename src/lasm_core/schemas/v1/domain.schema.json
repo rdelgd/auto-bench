@@ -1010,24 +1010,11 @@
       ],
       "additionalProperties": false
     },
-    "AutomotiveDomain": {
-      "enum": [
-        "service",
-        "parts",
-        "sales",
-        "finance",
-        "customer-experience",
-        "inventory",
-        "warranty",
-        "compliance",
-        "operations"
-      ]
-    },
     "BusinessContext": {
       "type": "object",
       "properties": {
         "domain": {
-          "$ref": "#/$defs/AutomotiveDomain"
+          "type": "string"
         },
         "summary": {
           "type": "string"

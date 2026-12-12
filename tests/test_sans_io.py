@@ -17,7 +17,7 @@ from typing import Any
 import pytest
 
 import lasm_core
-from lasm_core import fixtures
+import lasm_examples
 
 
 class IOAttempted(AssertionError):
@@ -57,7 +57,7 @@ def io_unavailable(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
 
 
 def test_domain_and_interchange_calls_run_with_io_unavailable(io_unavailable: None) -> None:
-    case = fixtures.routine_maintenance_conformance_case
+    case = lasm_examples.study_room_conformance_case
     assembly, state = case["assembly"], case["initialState"]
     assert lasm_core.validate_conformance_case(case)["valid"]
     assert lasm_core.validate_logical_assembly(assembly)["valid"]
@@ -74,11 +74,11 @@ def test_domain_and_interchange_calls_run_with_io_unavailable(io_unavailable: No
     assert lasm_core.evaluate_conformance(decoded["value"]) == evaluation
     assert lasm_core.encode_document(evaluation, "conformance-evaluation")["valid"]
 
-    sales = fixtures.new_vehicle_units_conformance_case
-    assert lasm_core.validate_conformance_case(sales)["valid"]
-    assert lasm_core.validate_weight_patch(sales["weightPatches"][0], sales["assembly"], sales["initialState"])["valid"]
-    assert lasm_core.evaluate_conformance(sales) == fixtures.new_vehicle_units_evaluation
-    assert lasm_core.encode_document(sales, "conformance-case")["valid"]
+    members = lasm_examples.active_members_conformance_case
+    assert lasm_core.validate_conformance_case(members)["valid"]
+    assert lasm_core.validate_weight_patch(members["weightPatches"][0], members["assembly"], members["initialState"])["valid"]
+    assert lasm_core.evaluate_conformance(members) == lasm_examples.active_members_evaluation
+    assert lasm_core.encode_document(members, "conformance-case")["valid"]
 
 
 def test_ledger_calls_run_with_io_unavailable(io_unavailable: None) -> None:
@@ -220,13 +220,7 @@ def _third_party(requested: set[str]) -> list[str]:
 
 def test_root_import_requests_only_the_standard_library_in_process() -> None:
     requested, loaded = _import_afresh("lasm_core")
-    assert "lasm_core.fixtures" not in loaded
-    assert _third_party(requested) == []
-
-
-def test_fixture_import_requests_only_the_standard_library_in_process() -> None:
-    requested, loaded = _import_afresh("lasm_core.fixtures")
-    assert "lasm_core.fixtures" in loaded
+    assert "lasm_core" in loaded
     assert _third_party(requested) == []
 
 
@@ -243,7 +237,7 @@ def _run_python(code: str) -> dict[str, Any]:
 
 
 @_NO_PROCESSES
-def test_root_import_loads_only_the_standard_library_and_not_fixtures() -> None:
+def test_root_import_loads_only_the_standard_library() -> None:
     result = _run_python(
         "import json, sys\n"
         "before = set(sys.modules)\n"
@@ -251,24 +245,10 @@ def test_root_import_loads_only_the_standard_library_and_not_fixtures() -> None:
         "loaded = sorted(set(sys.modules) - before)\n"
         "stdlib = sys.stdlib_module_names\n"
         "print(json.dumps({\n"
-        "  'fixtures': 'lasm_core.fixtures' in sys.modules,\n"
         "  'third_party': [m for m in loaded if m.split('.')[0] not in stdlib and not m.startswith('lasm_core')],\n"
         "}))\n"
     )
-    assert result == {"fixtures": False, "third_party": []}
-
-
-@_NO_PROCESSES
-def test_fixture_import_is_separate_and_self_contained() -> None:
-    result = _run_python(
-        "import json, sys\n"
-        "before = set(sys.modules)\n"
-        "from lasm_core.fixtures import routine_maintenance_evaluation\n"
-        "loaded = set(sys.modules) - before\n"
-        "print(json.dumps({'conformant': routine_maintenance_evaluation['conformant'],\n"
-        "  'third_party': [m for m in loaded if m.split('.')[0] not in sys.stdlib_module_names and not m.startswith('lasm_core')]}))\n"
-    )
-    assert result == {"conformant": True, "third_party": []}
+    assert result == {"third_party": []}
 
 
 def test_conformance_fixture_driver_runs_with_io_unavailable(io_unavailable: None) -> None:

@@ -211,11 +211,8 @@ DEFINITIONS: dict[str, JsonSchema] = {
         "fieldIds": STRINGS,
     }),
     # Scenario ----------------------------------------------------------------
-    "AutomotiveDomain": _enum(
-        "service", "parts", "sales", "finance", "customer-experience", "inventory", "warranty", "compliance", "operations",
-    ),
     "BusinessContext": _record({
-        "domain": _ref("AutomotiveDomain"),
+        "domain": STRING,
         "summary": STRING,
         "stakeholders": STRINGS,
         "requiredFacts": STRINGS,

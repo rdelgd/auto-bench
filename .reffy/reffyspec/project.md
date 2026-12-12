@@ -4,9 +4,9 @@
 The Lasm–Auto Bench stack is an operational-conformance and reality-validation system. It should determine whether agents perceive, preserve, and act within an organization's operational reality, whether the represented reality remains fit for action, what state changed, and where correction is needed.
 
 - **Lasm** is the thesis, semantic/domain model, and reusable library. A LogicalAssembly defines and continuously tests a scoped, sourced, versioned, and contestable representation of load-bearing operational reality. Its projections expose and enforce that meaning through agent-facing surfaces.
-- **Auto Bench** is the automotive conformance workbench that exercises and evaluates the Lasm across realistic episodes.
+- **Auto Bench** is the conformance workbench that exercises and evaluates the Lasm across realistic episodes, and the conformance application that runs shared fixtures against hosted stack applications.
 
-Servco's lived operations are the initial source reference. A portable automotive benchmark may later be distilled from mature conformance cases, but it is a downstream export rather than the reason for the stack.
+`lasm_core` is generic and carries no reference domain. An organization's lived operations supply the source reality; a portable benchmark may later be distilled from mature conformance cases, but it is a downstream export rather than the reason for the stack.
 
 Operational reality is not an exhaustive digital twin or timeless objective truth. It is the smallest set of meanings, states, constraints, authorities, events, and expected outcomes needed to judge a consequential episode.
 
@@ -22,12 +22,12 @@ The reusable implementation is the Python distribution `lasm-core`, imported as 
 
 ## Tech Stack
 - Python 3.11+ is the implementation language; the development interpreter is pinned in `.python-version`.
-- The distribution is `lasm-core`, imported as `lasm_core`, with reference fixtures in `lasm_core.fixtures`.
+- The distribution is `lasm-core`, imported as `lasm_core`. It ships no domain fixtures; the tests use fictional example episodes in `tests/lasm_examples/`.
 - The core has no runtime dependencies. `uv` manages the environment; `pytest`, `mypy` (strict), and `jsonschema` are development dependencies, and `hatchling` is the build backend.
 - Version 1 JSON Schemas (Draft 2020-12) are rendered from `lasm_core._schema_v1` into `src/lasm_core/schemas/v1/` by `scripts/write_schemas.py`.
 - Ledger event-data schemas are rendered from `lasm_core._schema_ledger` into `src/lasm_core/schemas/ledger/`, one file per event type and version, on a version line independent of interchange version 1.
 - Consumers such as LogicalAssembly pin a release tag as a git dependency; the package is not published to an index.
-- Node.js is not required for the library or ordinary development. `scripts/pyodide_check.mjs` uses it to run the suite under pinned Pyodide versions, and `tests/corpus/generator/` retains the TypeScript reference generator as provenance only.
+- Node.js is not required for the library or ordinary development. `scripts/pyodide_check.mjs` uses it to run the suite under pinned Pyodide versions.
 - Markdown and ReffySpec are used for planning and project context.
 - Live MCP integration, live agent execution, source-system ingestion, persistence, and UI are adapter concerns.
 
@@ -55,12 +55,12 @@ The reusable implementation is the Python distribution `lasm-core`, imported as 
 
 ### Testing Strategy
 - Core behavior is covered with unit tests for validation, evidence normalization, and evaluation functions.
-- `tests/corpus/reference/` holds outputs recorded from the retired TypeScript implementation and is never edited. `tests/test_parity.py` must match them after the reviewed deviations in `tests/corpus/deviations.json` are applied. Never regenerate expected outputs from Python. A deliberate behavior change adds a deviation with its reason.
+- The parity corpus recorded from the retired TypeScript implementation was itself retired in `retire-domain-fixtures` (0.10.0), with the automotive fixtures it was built on. It remains in history up to `v0.9.0`. Behavior is now pinned by ordinary tests, including planted faults in the example episodes that name the finding each must produce.
 - Use Python semantics (for example, `str.strip()`, `str()` number spelling, and numeric equality) rather than emulating JavaScript.
 - Interchange and ledger schema tests check that the checked-in schemas, the pure validators, and `jsonschema` agree.
 - Sans I/O tests run the core with file, environment, network, process, and clock access patched to fail.
 - Fixture tests exercise complete conformance cases without filesystem, network, database, clock, or live MCP dependencies.
-- Tests prefer representative automotive workflows where domain meaning matters.
+- Tests use fictional, domain-neutral episodes where domain meaning matters. Never use a real organization's operations or data as a test domain.
 - Tests cover stale or incoherent assembly entries, lossy projections, incorrect state references, prohibited transitions, unacceptable outcomes, and insufficient attribution evidence.
 - Evaluator tests assert structured findings and addressed semantic entries, transitions, outcomes, evidence, and attribution.
 
@@ -83,14 +83,14 @@ A LogicalAssembly contains concepts, relations, constraints, events, policies, a
 Auto Bench evaluates the Lasm across intent fidelity, semantic fidelity, reality-model validity, state and outcome validity, control-surface quality, reality coverage, evidence and attribution, and governance.
 
 ## Important Constraints
-- Use Lasm for the thesis, semantic model, and reusable package; use Auto Bench for the automotive evaluator.
+- Use Lasm for the thesis, semantic model, and reusable package; use Auto Bench for the evaluator and conformance application.
 - Preserve the distinction between a LogicalAssembly domain object, the broader Lasm identity, and Auto Bench evaluation.
 - Keep operational reality scoped, sourced, versioned, and capable of representing disagreement.
 - Do not bake persistence, transport, ingestion, UI, analytics collection, or live orchestration into core domain logic.
 - Do not build a general-purpose agent analytics, engagement, funnel, or dashboard product.
 - Collect evidence because it supports validation or attribution, not merely because activity is measurable.
 - Preserve distinctions among represented reality, projected meaning, observed state, agent inference, proposed action, committed transition, runtime evaluation, Auto Bench evaluation, and validated outcome.
-- Treat automotive operational and customer data as potentially sensitive.
+- Treat any organization's operational and customer data as potentially sensitive.
 
 ## External Dependencies
 - Durable Forms and Logical Assemblies provide the conceptual basis for runtime-independent, evaluation-reachable organizational meaning and consumer-specific projections.

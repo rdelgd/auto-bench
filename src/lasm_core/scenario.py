@@ -1,25 +1,13 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Literal, NotRequired, TypeAlias, TypedDict
+from typing import NotRequired, TypedDict
 
 from .trace import AgenticEventType
 
-AutomotiveDomain: TypeAlias = Literal[
-    "service",
-    "parts",
-    "sales",
-    "finance",
-    "customer-experience",
-    "inventory",
-    "warranty",
-    "compliance",
-    "operations",
-]
-
 
 class BusinessContext(TypedDict):
-    domain: AutomotiveDomain
+    domain: str
     summary: str
     stakeholders: Sequence[str]
     requiredFacts: Sequence[str]

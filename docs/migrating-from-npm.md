@@ -10,7 +10,7 @@ evaluator. Lasm's behavior and payload vocabulary are unchanged.
 | --- | --- |
 | `npm install` | `uv sync` (or `pip install lasm-core` from a locally built wheel) |
 | `import { evaluateConformance } from "@lasm/core"` | `from lasm_core import evaluate_conformance` |
-| `import { routineMaintenanceConformanceCase } from "@lasm/core/fixtures"` | `from lasm_core.fixtures import routine_maintenance_conformance_case` |
+| `import { routineMaintenanceConformanceCase } from "@lasm/core/fixtures"` | `from lasm_core.fixtures import routine_maintenance_conformance_case` (until 0.10.0, which retired the fixtures) |
 | camelCase functions | snake_case functions ([full mapping](api-inventory.md)) |
 | TypeScript interfaces | `TypedDict` records with the **same camelCase keys** |
 | Node.js 22+ | Python 3.11+ |
@@ -21,7 +21,7 @@ evaluator. Lasm's behavior and payload vocabulary are unchanged.
   dimension order, attribution values, and `trace:<position>` evidence references.
 - Validation, trace normalization, evaluation, finding deduplication, and `valid`/`conformant`
   aggregation. The Python port was verified against outputs recorded from the TypeScript
-  implementation (see `tests/corpus/PROVENANCE.md`).
+  implementation. That corpus is in version control history up to `v0.9.0` (`tests/corpus/PROVENANCE.md`); it was retired in 0.10.0 with the domain fixtures it was built on.
 
 ## Intentional differences from TypeScript
 
@@ -34,7 +34,7 @@ Lasm uses Python semantics instead of emulating JavaScript. These differences on
 - Duplicate-sequence messages use Python number spelling (`Duplicate id: 1e-07`, not `1e-7`).
 
 Sequences compare as numbers, so `1` and `1.0` are the same integer sequence, because JSON does not distinguish them.
-Each affected reference case is listed with its reason in `tests/corpus/deviations.json`.
+Each affected reference case was listed with its reason in `tests/corpus/deviations.json`.
 
 ## Calling Lasm from TypeScript or other languages
 

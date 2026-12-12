@@ -13,8 +13,8 @@ records the decisions the implementation depends on.
   - Publish conformance results to Rastro as a separate measurement and
     verdict.
 - Non-Goals:
-  - Servco fixtures. They stay and keep passing but are out of this
-    round (D-002).
+  - Domain fixtures. `lasm_core` is generic; `retire-domain-fixtures`
+    removes them (nuveris 039).
   - Owning the decision contract. That's nuveris's.
 
 ## Decisions

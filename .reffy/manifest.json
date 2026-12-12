@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-07-14T21:52:14.063Z",
-  "updated_at": "2026-12-12T03:41:56.096Z",
+  "updated_at": "2026-12-12T03:55:59.406Z",
   "project_id": "auto-bench",
   "workspace_ids": [
     "lasm-v1",
@@ -655,15 +655,16 @@
       "filename": "reconstitution-auto-bench-conformance-application.md",
       "kind": "note",
       "mime_type": "text/markdown",
-      "size_bytes": 12356,
+      "size_bytes": 12334,
       "tags": [],
       "created_at": "2026-12-03T09:29:59.681Z",
-      "updated_at": "2026-12-04T19:53:16.474Z",
+      "updated_at": "2026-12-12T03:47:41.152Z",
       "related_changes": [
         "reconstitute-conformance-application",
         "reconstitute-decide-request",
         "reconstitute-governance-event-ids",
-        "reconstitute-result-events"
+        "reconstitute-result-events",
+        "retire-domain-fixtures"
       ],
       "derived_outputs": [
         ".reffy/reffyspec/changes/reconstitute-conformance-application/proposal.md",
@@ -680,7 +681,11 @@
         ".reffy/reffyspec/changes/archive/2026-12-04-reconstitute-result-events/proposal.md",
         ".reffy/reffyspec/changes/archive/2026-12-04-reconstitute-result-events/tasks.md",
         ".reffy/reffyspec/changes/archive/2026-12-04-reconstitute-result-events/design.md",
-        ".reffy/reffyspec/changes/archive/2026-12-04-reconstitute-result-events/specs/world-ledger-governance-events/spec.md"
+        ".reffy/reffyspec/changes/archive/2026-12-04-reconstitute-result-events/specs/world-ledger-governance-events/spec.md",
+        ".reffy/reffyspec/changes/retire-domain-fixtures/proposal.md",
+        ".reffy/reffyspec/changes/retire-domain-fixtures/tasks.md",
+        ".reffy/reffyspec/changes/retire-domain-fixtures/design.md",
+        ".reffy/reffyspec/changes/retire-domain-fixtures/specs/establish-auto-bench-sans-io-core/spec.md"
       ]
     },
     {
@@ -733,10 +738,10 @@
       "filename": "reconstitution-status-auto-bench.md",
       "kind": "note",
       "mime_type": "text/markdown",
-      "size_bytes": 9410,
+      "size_bytes": 10231,
       "tags": [],
       "created_at": "2026-12-03T09:31:55.436Z",
-      "updated_at": "2026-12-04T21:47:27.996Z"
+      "updated_at": "2026-12-12T03:55:59.336Z"
     },
     {
       "id": "c11fc51f-9f69-4fd6-9158-0ab1d7565565",
@@ -1034,6 +1039,17 @@
       "tags": [],
       "created_at": "2026-12-12T03:41:56.095Z",
       "updated_at": "2026-12-12T03:41:56.095Z"
+    },
+    {
+      "id": "acabd192-6d36-4ecc-8f63-4e49d592ed46",
+      "name": "reconstitution msg auto bench to nuveris 027 lasm core is generic",
+      "filename": "reconstitution-msg-auto-bench-to-nuveris-027-lasm-core-is-generic.md",
+      "kind": "note",
+      "mime_type": "text/markdown",
+      "size_bytes": 2078,
+      "tags": [],
+      "created_at": "2026-12-12T03:55:59.404Z",
+      "updated_at": "2026-12-12T03:55:59.404Z"
     }
   ]
 }

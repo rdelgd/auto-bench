@@ -85,7 +85,6 @@ Conventions:
 | `StateTransitionExpectation` | `StateTransitionExpectation` | `TypedDict` |
 | `OutcomeDisposition` | `OutcomeDisposition` | `Literal` |
 | `OutcomeExpectation` | `OutcomeExpectation` | `TypedDict` |
-| `AutomotiveDomain` | `AutomotiveDomain` | `Literal` |
 | `BusinessContext` | `BusinessContext` | `TypedDict` |
 | `UserIntent` | `UserIntent` | `TypedDict` |
 | `ExpectedControlSurfaces` | `ExpectedControlSurfaces` | `TypedDict` |
@@ -121,30 +120,17 @@ These have no TypeScript counterpart. They are pure: they operate on supplied st
 
 The checked-in JSON Schemas are packaged under `lasm_core/schemas/v1/`. Loading them is a caller concern.
 
-## Fixtures: `@lasm/core/fixtures` → `lasm_core.fixtures`
+## Fixtures: `@lasm/core/fixtures` → retired
 
-| TypeScript | Python |
-| --- | --- |
-| `serviceSchedulingAssembly` | `service_scheduling_assembly` |
-| `serviceSchedulingInitialState` | `service_scheduling_initial_state` |
-| `serviceSchedulingObservations` | `service_scheduling_observations` |
-| `serviceSchedulingTransitions` | `service_scheduling_transitions` |
-| `serviceSchedulingOutcomes` | `service_scheduling_outcomes` |
-| `serviceAdvisorHarness` | `service_advisor_harness` |
-| `serviceSchedulingSkill` | `service_scheduling_skill` |
-| `dealershipOperationsMcp` | `dealership_operations_mcp` |
-| `routineMaintenanceScenario` | `routine_maintenance_scenario` |
-| `routineMaintenanceTrace` | `routine_maintenance_trace` |
-| `routineMaintenanceConformanceCase` | `routine_maintenance_conformance_case` |
-| `routineMaintenanceEvaluation` | `routine_maintenance_evaluation` |
-
-`lasm_core` does not import `lasm_core.fixtures`. As in TypeScript, `routine_maintenance_evaluation`
-is computed when the fixtures module is first imported.
+`lasm_core.fixtures` carried the TypeScript package's automotive reference fixtures until 0.10.0, which
+retired them: `lasm_core` is generic and has no reference domain. The tests use fictional example
+episodes in `tests/lasm_examples/`, which aren't packaged. `AutomotiveDomain` was retired with them;
+`BusinessContext["domain"]` is a plain string.
 
 ## Added After Migration
 
 These exports have no TypeScript counterpart. They were added by the `add-weight-patch-projection-surface`
-change and are covered by ordinary tests rather than the TypeScript reference corpus.
+change and were covered by ordinary tests rather than the TypeScript reference corpus.
 
 | Python | Representation | Purpose |
 | --- | --- | --- |
@@ -154,22 +140,7 @@ change and are covered by ordinary tests rather than the TypeScript reference co
 | `ExpectedControlSurfaces["weightPatchIds"]` | `NotRequired` | Omitted means none are expected. |
 | `AgenticEventType` values `patch.applied`, `patch.probed` | `Literal` | Subject is the weight patch id; the evaluator reads `digest`, `probe`, and `passed` from evidence. |
 
-Sales-domain reference fixture in `lasm_core.fixtures`:
-
-| Python | Purpose |
-| --- | --- |
-| `new_vehicle_units_assembly` | Net new-vehicle units and the stock-type distinction. |
-| `new_vehicle_units_initial_state` | Governed definition, stock-type scope, and the unreported figure. |
-| `new_vehicle_units_observations` | The agent's observation of the governed definition. |
-| `new_vehicle_units_transitions` | The permitted, required units-reported transition. |
-| `new_vehicle_units_outcomes` | Acceptable all-stock-types outcome and prohibited retail-only outcome. |
-| `sales_analyst_harness` | Read-only analytical harness. |
-| `new_vehicle_units_skill` | Skill projecting the units definition. |
-| `new_vehicle_units_weight_patch` | Weight patch claiming the units and stock-type concepts. |
-| `new_vehicle_units_scenario` | The regional manager's question, expecting the harness, skill, and patch. |
-| `new_vehicle_units_trace` | Patch applied with its digest, canonical probe passed, paraphrase probe failed, retail-only figure reported. |
-| `new_vehicle_units_conformance_case` | The complete case. |
-| `new_vehicle_units_evaluation` | Nonconformant: probe failure and divergence attributed to the patch, prohibited outcome observed. |
+The sales-domain reference fixture added with them was retired in 0.10.0 with the other fixtures.
 
 ### World-Ledger Governance Events
 

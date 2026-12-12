@@ -23,8 +23,7 @@ def test_active_package_metadata_and_readme_use_the_lasm_identity() -> None:
 
 def test_api_inventory_documents_every_public_symbol() -> None:
     import lasm_core
-    import lasm_core.fixtures
 
     inventory = (ROOT / "docs" / "api-inventory.md").read_text(encoding="utf-8")
-    missing = [name for name in [*lasm_core.__all__, *lasm_core.fixtures.__all__] if f"`{name}`" not in inventory]
+    missing = [name for name in lasm_core.__all__ if f"`{name}`" not in inventory]
     assert missing == []
