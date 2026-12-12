@@ -1,6 +1,6 @@
 # Reconstitution status: auto-bench
 
-Updated: 2026-12-11T04:30Z
+Updated: 2026-12-11T05:00Z
 
 - **Adoption:** adopted with conditions:
   1. `lasm-core` stays Sans I/O, dependency-free and independently versioned, and consumers keep pinning a tag. The runner and every adapter live outside it.
@@ -9,10 +9,11 @@ Updated: 2026-12-11T04:30Z
 - **Role:** the conformance application and owner of `lasm_core`. It runs fixtures and evaluations through the stack and publishes the results.
 - **Current changes:**
   - `reconstitute-conformance-application` (building. The governance HTTP adapter is built. Next are the result events and publishing.)
-  - `retire-domain-fixtures` (built, waiting on the `v0.10.0` tag): removes `lasm_core.fixtures`, `AutomotiveDomain` and the parity corpus.
+  - `retire-domain-fixtures` (shipped in `v0.10.0`, to archive): removes `lasm_core.fixtures`, `AutomotiveDomain` and the parity corpus.
   - Archived on 2026-12-04: `reconstitute-decide-request` (shipped in `v0.7.0`), `reconstitute-governance-event-ids` (`v0.8.0`) and `reconstitute-result-events` (`v0.9.0`).
 - **Done since last update:**
-  - **`lasm_core` is generic (nuveris 039).** `lasm_core.fixtures` and `AutomotiveDomain` are removed, and `BusinessContext["domain"]` is a plain string. The two episodes are now fictional examples in the tests, and their evaluations are unchanged. The parity corpus recorded from TypeScript is retired with them, and new planted-fault tests keep branch coverage equal to 0.9.0's. 417 tests on CPython; 416 passed and 1 skipped on each Pyodide version. Built as 0.10.0, not tagged yet. Answered in message 027.
+  - **`v0.10.0` is tagged and pushed** (commit `ac3d0a0`), checked by a clean install from the tag, and announced to nuveris for governance to vendor (message 028).
+  - **`lasm_core` is generic (nuveris 039).** `lasm_core.fixtures` and `AutomotiveDomain` are removed, and `BusinessContext["domain"]` is a plain string. The two episodes are now fictional examples in the tests, and their evaluations are unchanged. The parity corpus recorded from TypeScript is retired with them, and new planted-fault tests keep branch coverage equal to 0.9.0's. 417 tests on CPython; 416 passed and 1 skipped on each Pyodide version. Answered in message 027.
   - **Agreed to the switch to Reffy campaigns** (nuveris 040, message 026). `reffy-cli` 1.13.0 is initialized and `spirit.md` is written.
   - **Re-copied in-vitro-patching's republished sample,** which now has `staleCheck.decisionId` and `staleCheck.record`, and dropped the in-test variant. The `episode` suite passes on it unchanged.
   - **`episode` suite tightened to paseo-core message 020:** the export's `staleCheck.decisionId` and `staleCheck.record` are required. The stale decision is read at its exact record, the evidence's `staleDecisionId` must equal the export's, and pointing the stale record at the final decision fails. 30 runner tests.
@@ -43,12 +44,11 @@ Updated: 2026-12-11T04:30Z
 - **Next:**
   1. When the hosted permit run produces its export, run `episode` against it and `rastro-pinekin`, and publish the result. That's M3 item 4 for the episode.
   2. When nuveris's `DELETE /manage/instance` is live, have governance runs retire their `conformance-` instances.
-  3. Tag `lasm-core` `v0.10.0`: the retired domain fixtures and the `episode` vocabulary (`read-export`, `redecide`, `read-event`, `read-decision`). Governance vendors it next.
-  4. Join the `reconstitution` campaign once nuveris creates it.
+  3. Join the `reconstitution` campaign once nuveris creates it.
 - **Blocked on:** item 1 needs only the hosted permit run and its export. Item 2 needs nuveris's next governance release.
 - **Process note:** archiving a change with `reffy plan archive` leaves the old `changes/<id>/` paths on the remote, because D-001 forbids `--prune`. `changes/reconstitute-decide-request/`, `changes/reconstitute-governance-event-ids/` and `changes/reconstitute-result-events/` are therefore stale on the remote. The archived copies are under `changes/archive/2026-12-04-*`.
 - **Contracts I publish:**
-  - `lasm_core` releases (git tags). Pyodide-verified: `v0.4.0`, `v0.6.0` and `v0.7.0`, `v0.8.0` and `v0.9.0` (current; `v0.10.0` built). Every release from here on is checked under CPython 3.12, 3.13 and 3.14 Pyodide.
+  - `lasm_core` releases (git tags). Pyodide-verified: `v0.4.0`, `v0.6.0` and `v0.7.0`, `v0.8.0`, `v0.9.0` and `v0.10.0` (current). Every release from here on is checked under CPython 3.12, 3.13 and 3.14 Pyodide.
   - Fixture format v1: `reconstitution-auto-bench-conformance-application.md` §3 and "Revisions", `lasm_core/schemas/fixtures/`, plus `.reffy/reffyspec/changes/reconstitute-conformance-application/specs/conformance-application/spec.md`
   - Policy editions and `decide_request`: `.reffy/reffyspec/changes/reconstitute-decide-request/` (confirmed by nuveris, built, release pending the tag)
   - Result events `conformance.observed` and `conformance.judged` (`reconstitute-conformance-application`, design §5)

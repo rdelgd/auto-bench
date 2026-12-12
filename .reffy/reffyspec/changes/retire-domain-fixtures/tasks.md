@@ -14,4 +14,4 @@
 - [ ] 3.3 Update the capability's purpose at archive: drop "the automotive workbench"
 
 ## 4. Release
-- [ ] 4.1 Tag `v0.10.0` (human-only) and announce it to nuveris, paseo-core, in-vitro-patching and Logical Assembly
+- [x] 4.1 Tag `v0.10.0` (human-only) and announce it to nuveris, paseo-core, in-vitro-patching and Logical Assembly
