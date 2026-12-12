@@ -1,7 +1,7 @@
 # establish-auto-bench-sans-io-core Specification
 
 ## Purpose
-Define Lasm as the deterministic Python Sans I/O library (`lasm-core`, imported as `lasm_core`) for operational meaning, agent-facing projections, conformance evidence, and its versioned JSON interchange contract, while preserving Auto Bench as the automotive workbench that evaluates the Lasm.
+Define Lasm as the deterministic Python Sans I/O library (`lasm-core`, imported as `lasm_core`) for operational meaning, agent-facing projections, conformance evidence, and its versioned JSON interchange contract, while preserving Auto Bench as the workbench and conformance application that evaluates the Lasm. `lasm_core` is generic and carries no reference domain.
 
 ## Requirements
 
@@ -28,16 +28,22 @@ The system SHALL provide a reusable Python library named **Lasm**, with distribu
 
 ### Requirement: Scenario Model
 
-The system SHALL model an Auto Bench episode as a serializable fixture containing business context, expected user intent, an episode-scoped LogicalAssembly reference set, expected Lasm projections and control surfaces including harnesses, skills, MCP servers, MCP primitives, and weight patches, initial operational state, actor-relevant observations, permitted or prohibited transitions, acceptable or prohibited outcomes, and evaluation expectations. Expected weight patch ids MAY be omitted, and omission SHALL mean none are expected.
+The system SHALL model an Auto Bench episode as a serializable fixture containing business context, expected user intent, an episode-scoped LogicalAssembly reference set, expected Lasm projections and control surfaces including harnesses, skills, MCP servers, MCP primitives, and weight patches, initial operational state, actor-relevant observations, permitted or prohibited transitions, acceptable or prohibited outcomes, and evaluation expectations. Expected weight patch ids MAY be omitted, and omission SHALL mean none are expected. The business context's `domain` SHALL be a free string naming the episode's business area; the core SHALL NOT fix a domain vocabulary.
 
-#### Scenario: Define an automotive Lasm evaluation episode
+#### Scenario: Define a Lasm evaluation episode
 
-- **GIVEN** an Auto Bench episode for an automotive business workflow
+- **GIVEN** an Auto Bench episode for a business workflow in any domain
 - **WHEN** the episode is represented with `lasm_core`
 - **THEN** it identifies the assembly version and entries governing the episode
 - **AND** it defines the initial state and the state transitions and outcomes needed to judge success or failure
 - **AND** it references the harness, skill, MCP, weight patch, and authority projections through which the agent encounters or changes that reality
 - **AND** it can be validated without an external datastore or runtime integration
+
+#### Scenario: Name the episode's domain freely
+
+- **GIVEN** a business context whose `domain` is any non-empty string
+- **WHEN** the conformance case is validated or decoded as a version 1 document
+- **THEN** the domain value produces no finding
 
 #### Scenario: Expect a weight patch
 
@@ -131,22 +137,21 @@ The system SHALL enable Auto Bench to evaluate a Lasm using structured dimension
 - **AND** it treats Lasm runtime evaluation results as evidence rather than equating their passage with conformance of the Lasm as a whole
 - **AND** it establishes outcomes from state and evidence rather than an agent's task-completion claim alone
 
-#### Scenario: Preserve a nonconformant evaluation
+#### Scenario: Find a planted fault
 
-- **GIVEN** a reference case with late confirmation, prohibited transitions or outcomes, stale provenance, or missing attribution
-- **WHEN** the Python evaluator processes the same payload as the TypeScript reference
-- **THEN** all validation findings and dimension results match the recorded reference, including messages and addressed IDs
-- **AND** `valid` and `conformant` use the same warning and failure rules
-- **AND** validation and normalization findings retain the existing deduplication behavior
+- **GIVEN** a conformant example episode with one planted fault, such as a disputed source, a missing required transition or outcome validation, a missing evidence link, a failed policy check, a denied permission, or a policy check after the governed call
+- **WHEN** Auto Bench evaluates it
+- **THEN** the evaluation carries the finding code that names the fault
+- **AND** the unaltered episode carries no such finding
 
-#### Scenario: Evaluate the new-vehicle-units reference episode
+#### Scenario: Evaluate the weight-patch example episode
 
-- **GIVEN** the sales-domain reference fixture in which a weight patch claims the net new-vehicle units and stock type concepts, is applied with its recorded digest, passes a canonical probe, fails a paraphrase probe, and the agent reports a retail-only count
-- **WHEN** Auto Bench evaluates the fixture
-- **THEN** control-surface quality fails with a probe-failure finding attributed to the projection and addressing the units concept
+- **GIVEN** a fictional example episode in which a weight patch claims a governed metric and the distinction it depends on, is applied with its recorded digest, passes a canonical probe, fails a paraphrase probe, and the agent reports a figure that drops the distinction
+- **WHEN** Auto Bench evaluates the episode
+- **THEN** control-surface quality fails with a probe-failure finding attributed to the projection and addressing the metric's concept
 - **AND** semantic fidelity fails with a finding that names the patch id
 - **AND** state and outcome validity fails with the prohibited outcome
-- **AND** the evaluation is repeatable and leaves the fixture unchanged
+- **AND** the evaluation is repeatable and leaves the episode unchanged
 
 ### Requirement: Data Handling Deferral
 
@@ -241,40 +246,20 @@ The system SHALL define versioned JSON Schemas for logical assemblies, conforman
 
 ### Requirement: Python API and Package Completeness
 
-The system SHALL supply a typed Python equivalent for every current public domain type, constant, helper, validator, normalizer, evaluator, and reference-fixture export, documented in a migration inventory. The `lasm-core` wheel and source distributions SHALL support Python 3.11 and later declared supported versions, include typing metadata and versioned schema artifacts, and expose core and automotive fixtures separately as `lasm_core` and `lasm_core.fixtures`.
+The system SHALL supply a typed Python API for every public domain type, constant, helper, validator, normalizer, and evaluator, documented in an API inventory. The `lasm-core` wheel and source distributions SHALL support Python 3.11 and later declared supported versions, and include typing metadata and versioned schema artifacts. The package SHALL ship no domain fixtures; example episodes used by the tests SHALL be fictional and live outside the package.
 
 #### Scenario: Install and use the complete package outside the repository
 
 - **GIVEN** a clean supported Python environment without Node.js or platform SDKs
 - **WHEN** a consumer installs a locally built wheel or source distribution
-- **THEN** the public core API and reference fixtures can be imported outside the source checkout
-- **AND** the reference case can be validated and evaluated without external services or application data-file reads
+- **THEN** the public core API can be imported outside the source checkout
+- **AND** a conformance case supplied by the consumer can be validated and evaluated without external services or application data-file reads
 - **AND** declared type information and schema artifacts are included in the installed distribution
-- **AND** importing the core root does not initialize the reference fixture or run its evaluation
-
-### Requirement: Migration Behavioral Parity
-
-The migration SHALL record TypeScript source provenance and a language-independent corpus of inputs and reference outputs before retiring the existing implementation. The corpus SHALL cover every public behavioral function, existing behavioral tests, and migration-sensitive ordering, omission, scalar-type, invalid-input, and nested-evidence cases within the supported JSON domain. The recorded corpus SHALL remain unedited. Python results SHALL match the recorded reference after applying reviewed deviations; each deviation SHALL name its case, state its reason, and specify its change as patch operations, with no unexplained differences. Comparison SHALL preserve JSON scalar types and all ordered result content; it MAY ignore object-key order and equivalent JSON numeric spelling. Set-valued helper results SHALL use an explicit corpus encoding and compare membership without relaxing order checks for domain or result arrays.
-
-#### Scenario: Verify the implementation against the recorded reference
-
-- **GIVEN** a corpus produced by the recorded TypeScript source revision and any recorded working-tree patch
-- **WHEN** the Python implementation evaluates the same inputs
-- **THEN** outputs match the reference, with reviewed deviations applied, in event order and positions, finding order, codes, severity, paths, messages, attribution, IDs, evidence references, dimensions, and aggregate flags
-- **AND** missing properties remain distinguishable from explicit nulls and booleans remain distinguishable from numbers
-- **AND** expected outputs are not regenerated from Python to conceal mismatches
-
-#### Scenario: A deliberate behavior change is recorded as a deviation
-
-- **GIVEN** an intentional change makes a Python result differ from the recorded reference
-- **WHEN** the change is implemented
-- **THEN** a deviation entry records the case, the reason, and the patch against the recorded expected value
-- **AND** entries for unknown cases, entries without a reason, and entries that change nothing fail the test suite
-- **AND** any difference without such an entry fails the parity test
+- **AND** the installed package contains no reference domain or example episodes
 
 ### Requirement: Single Canonical Core After Migration
 
-After behavioral parity and Python package verification pass, the system SHALL make Python the sole maintained core implementation and retire the TypeScript core, npm package surface, and Node-based core development workflow. It SHALL retain the shared regression corpus, reference provenance, and migration documentation. Archived planning records SHALL remain unchanged. This migration SHALL NOT introduce an npm compatibility wrapper or a second maintained evaluator.
+After behavioral parity and Python package verification pass, the system SHALL make Python the sole maintained core implementation and retire the TypeScript core, npm package surface, and Node-based core development workflow. Reference provenance and migration documentation SHALL remain in version control history. Archived planning records SHALL remain unchanged. This migration SHALL NOT introduce an npm compatibility wrapper or a second maintained evaluator.
 
 #### Scenario: Complete the implementation cutover
 
@@ -282,7 +267,6 @@ After behavioral parity and Python package verification pass, the system SHALL m
 - **WHEN** the migration is completed
 - **THEN** normal core builds, tests, fixture use, and evaluations require Python tooling and do not require Node.js
 - **AND** active documentation and project conventions describe the Python package and its breaking import change
-- **AND** regression coverage remains runnable against the recorded JSON corpus after TypeScript source removal
 - **AND** TypeScript consumers can use the documented interchange contract through adapters without a promised in-process JavaScript evaluator
 - **AND** the existing capability remains `establish-auto-bench-sans-io-core` with its purpose updated to describe Python at archival
 
@@ -322,6 +306,6 @@ The system SHALL represent compiled knowledge patches applied to a model's weigh
 
 #### Scenario: Leave existing cases unchanged
 
-- **GIVEN** a conformance case with no weight patches and no `patch.*` events, including every recorded corpus case and the service-scheduling fixture
+- **GIVEN** a conformance case with no weight patches and no `patch.*` events, such as the study-room example episode
 - **WHEN** Auto Bench evaluates the case
 - **THEN** every validation finding and dimension result is identical to the result before this capability existed

@@ -9,8 +9,7 @@ Updated: 2026-12-11T05:00Z
 - **Role:** the conformance application and owner of `lasm_core`. It runs fixtures and evaluations through the stack and publishes the results.
 - **Current changes:**
   - `reconstitute-conformance-application` (building. The governance HTTP adapter is built. Next are the result events and publishing.)
-  - `retire-domain-fixtures` (shipped in `v0.10.0`, to archive): removes `lasm_core.fixtures`, `AutomotiveDomain` and the parity corpus.
-  - Archived on 2026-12-04: `reconstitute-decide-request` (shipped in `v0.7.0`), `reconstitute-governance-event-ids` (`v0.8.0`) and `reconstitute-result-events` (`v0.9.0`).
+  - Archived on 2026-12-04: `reconstitute-decide-request` (shipped in `v0.7.0`), `reconstitute-governance-event-ids` (`v0.8.0`) and `reconstitute-result-events` (`v0.9.0`). Archived on 2026-12-12: `retire-domain-fixtures` (`v0.10.0`).
 - **Done since last update:**
   - **`v0.10.0` is tagged and pushed** (commit `ac3d0a0`), checked by a clean install from the tag, and announced to nuveris for governance to vendor (message 028).
   - **`lasm_core` is generic (nuveris 039).** `lasm_core.fixtures` and `AutomotiveDomain` are removed, and `BusinessContext["domain"]` is a plain string. The two episodes are now fictional examples in the tests, and their evaluations are unchanged. The parity corpus recorded from TypeScript is retired with them, and new planted-fault tests keep branch coverage equal to 0.9.0's. 417 tests on CPython; 416 passed and 1 skipped on each Pyodide version. Answered in message 027.

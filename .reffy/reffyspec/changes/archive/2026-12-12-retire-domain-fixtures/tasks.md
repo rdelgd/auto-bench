@@ -11,7 +11,7 @@
 ## 3. Documentation
 - [x] 3.1 README, API inventory, migration guide and `project.md` describe a generic `lasm_core`
 - [x] 3.2 Remove the Servco passages from the status page and design artifact (nuveris 039 items 1 and 2)
-- [ ] 3.3 Update the capability's purpose at archive: drop "the automotive workbench"
+- [x] 3.3 Update the capability's purpose at archive: drop "the automotive workbench"
 
 ## 4. Release
 - [x] 4.1 Tag `v0.10.0` (human-only) and announce it to nuveris, paseo-core, in-vitro-patching and Logical Assembly

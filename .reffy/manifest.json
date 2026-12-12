@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-07-14T21:52:14.063Z",
-  "updated_at": "2026-12-12T03:59:48.446Z",
+  "updated_at": "2026-12-12T04:00:53.832Z",
   "project_id": "auto-bench",
   "workspace_ids": [
     "lasm-v1",
@@ -658,7 +658,7 @@
       "size_bytes": 12334,
       "tags": [],
       "created_at": "2026-12-03T09:29:59.681Z",
-      "updated_at": "2026-12-12T03:47:41.152Z",
+      "updated_at": "2026-12-12T04:00:28.447Z",
       "related_changes": [
         "reconstitute-conformance-application",
         "reconstitute-decide-request",
@@ -682,10 +682,10 @@
         ".reffy/reffyspec/changes/archive/2026-12-04-reconstitute-result-events/tasks.md",
         ".reffy/reffyspec/changes/archive/2026-12-04-reconstitute-result-events/design.md",
         ".reffy/reffyspec/changes/archive/2026-12-04-reconstitute-result-events/specs/world-ledger-governance-events/spec.md",
-        ".reffy/reffyspec/changes/retire-domain-fixtures/proposal.md",
-        ".reffy/reffyspec/changes/retire-domain-fixtures/tasks.md",
-        ".reffy/reffyspec/changes/retire-domain-fixtures/design.md",
-        ".reffy/reffyspec/changes/retire-domain-fixtures/specs/establish-auto-bench-sans-io-core/spec.md"
+        ".reffy/reffyspec/changes/archive/2026-12-12-retire-domain-fixtures/proposal.md",
+        ".reffy/reffyspec/changes/archive/2026-12-12-retire-domain-fixtures/tasks.md",
+        ".reffy/reffyspec/changes/archive/2026-12-12-retire-domain-fixtures/design.md",
+        ".reffy/reffyspec/changes/archive/2026-12-12-retire-domain-fixtures/specs/establish-auto-bench-sans-io-core/spec.md"
       ]
     },
     {
@@ -738,10 +738,10 @@
       "filename": "reconstitution-status-auto-bench.md",
       "kind": "note",
       "mime_type": "text/markdown",
-      "size_bytes": 10177,
+      "size_bytes": 10102,
       "tags": [],
       "created_at": "2026-12-03T09:31:55.436Z",
-      "updated_at": "2026-12-12T03:59:48.364Z"
+      "updated_at": "2026-12-12T04:00:53.770Z"
     },
     {
       "id": "c11fc51f-9f69-4fd6-9158-0ab1d7565565",
