@@ -7,9 +7,12 @@ import json
 from pathlib import Path
 from typing import Any
 
+import pytest
+
+from auto_bench_runner.cli import main
 from auto_bench_runner.episode import episode_envelope, redecide, run_episode
 from auto_bench_runner.rastro import RastroLedger
-from fake_rastro import CREDENTIALS, serve
+from fake_rastro import CREDENTIALS, PUBLISH_CREDENTIALS, serve
 from lasm_core import validate_ledger_event_data
 from lasm_core.conformance_fixtures import validate_fixture_file
 
@@ -168,3 +171,40 @@ def test_a_stale_record_pointing_at_the_final_decision_fails() -> None:
         linked = _results(wrong, endpoint)["decisions-policy-and-invocation-are-linked-in-rastro"]
     # Caught at the exact read of the stale record: the event there is the final decision.
     assert linked["result"] == "fail" and linked["failedStep"] == 4 and linked["difference"]["path"] == "body.data.inline.decisionId"
+
+
+def test_the_cli_runs_the_episode_suite_and_names_the_export(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    (tmp_path / "reader").write_text(CREDENTIALS["reader"] + "\n", encoding="utf-8")
+    with serve() as endpoint:
+        _seed(endpoint, SAMPLE)
+        status = main(["--fixtures", str(ROOT / "fixtures" / "episode.json"), "--export", str(SAMPLE_PATH), "--endpoint", endpoint,
+                       "--reader-token-file", str(tmp_path / "reader"), "--subject-id", "pinekin-game-0001", "--run-id", "cli-episode", "--out", str(tmp_path / "runs")])
+    summary = json.loads(capsys.readouterr().out)
+    assert status == 0 and summary["verdict"] == "holds" and summary["counts"]["pass"] == 4
+    envelope = episode_envelope(SAMPLE_PATH)
+    for kind in ("observed", "judged"):
+        recorded = json.loads((tmp_path / "runs" / f"cli-episode.{kind}.json").read_text(encoding="utf-8"))
+        assert recorded["episode"] == envelope and recorded["subject"] == {"applicationId": "pinekin-game-0001", "kind": "episode"}
+        assert CREDENTIALS["reader"] not in json.dumps(recorded)
+
+
+def test_without_a_reader_token_the_cli_cannot_tell(capsys: pytest.CaptureFixture[str]) -> None:
+    status = main(["--fixtures", str(ROOT / "fixtures" / "episode.json"), "--export", str(SAMPLE_PATH), "--endpoint", "http://127.0.0.1:9", "--subject-id", "sample"])
+    assert status == 2 and json.loads(capsys.readouterr().out)["verdict"] == "cannot-tell"
+
+
+def test_the_cli_publishes_with_a_bare_token_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    (tmp_path / "reader").write_text(CREDENTIALS["reader"], encoding="utf-8")
+    (tmp_path / "conformance").write_text(PUBLISH_CREDENTIALS["conformance"] + "\n", encoding="utf-8")
+    with serve() as endpoint:
+        _seed(endpoint, SAMPLE)
+        run = ["--fixtures", str(ROOT / "fixtures" / "episode.json"), "--export", str(SAMPLE_PATH), "--endpoint", endpoint, "--reader-token-file", str(tmp_path / "reader"),
+               "--subject-id", "pinekin-game-0001", "--run-id", "cli-episode", "--publish", "--publish-endpoint", endpoint, "--publish-token-file", str(tmp_path / "conformance")]
+        assert main(run) == 0
+        # Publishing the same run again is a replay, not a second run.
+        assert main(run) == 0
+        published: Any = RastroLedger(endpoint, PUBLISH_CREDENTIALS)({"step": 0, "call": "read-stream", "input": {"stream_id": "conformance:cli-episode", "from_version": 1, "limit": 10}, "credential": "reader"})
+    out = capsys.readouterr()
+    assert out.err.count('"published": ["ok", "ok"]') == 2
+    assert [event["type"] for event in published["body"]["events"]] == ["conformance.observed", "conformance.judged"]
+    assert PUBLISH_CREDENTIALS["conformance"] not in out.out + out.err

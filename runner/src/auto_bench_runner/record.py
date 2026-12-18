@@ -20,6 +20,7 @@ from lasm_core import (
     CaseObservation,
     ConformanceJudgedData,
     ConformanceObservedData,
+    EnvelopeEpisode,
     EnvelopeFixture,
     EnvelopeSubject,
     FixtureProvenance,
@@ -118,10 +119,12 @@ def run_events(
     results: Sequence[CaseResult],
     subject_version: str | None = None,
     attempt: int = 1,
+    episode: EnvelopeEpisode | None = None,
 ) -> tuple[ConformanceObservedData, ConformanceJudgedData]:
     """The run's ``conformance.observed`` and ``conformance.judged`` data, both validated.
 
-    The judgement cites the observation as the first event on ``conformance:<run id>``.
+    The judgement cites the observation as the first event on ``conformance:<run id>``. An
+    ``episode`` run names the export it judged in both.
     """
     observed: ConformanceObservedData = {
         "runId": run_id,
@@ -134,8 +137,10 @@ def run_events(
     }
     if subject_version is not None:
         observed["subjectVersion"] = subject_version
+    if episode is not None:
+        observed["episode"] = episode
     judged = judge_conformance_run(
-        run_id, attempt, suite, subject, results, [{"streamId": stream_id(run_id), "streamVersion": 1}], f"lasm-core {lasm_core.__version__}", fixture=fixture
+        run_id, attempt, suite, subject, results, [{"streamId": stream_id(run_id), "streamVersion": 1}], f"lasm-core {lasm_core.__version__}", fixture=fixture, episode=episode
     )
     _checked("conformance.observed", observed)
     _checked("conformance.judged", judged)
