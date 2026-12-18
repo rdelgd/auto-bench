@@ -11,6 +11,7 @@ from __future__ import annotations
 import datetime
 import hashlib
 import json
+import secrets
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any, cast
@@ -24,6 +25,7 @@ from lasm_core import (
     EnvelopeFixture,
     EnvelopeSubject,
     FixtureProvenance,
+    conformance_verdict,
     judge_conformance_run,
     validate_ledger_event_data,
 )
@@ -75,13 +77,15 @@ def recording(make_subject: Callable[[Mapping[str, object]], Subject | None], si
     return make
 
 
-def isolate_streams(document: Mapping[str, object], run_id: str, prefix: str = "test:") -> dict[str, Any]:
-    """The fixture file with every ``test:`` stream it names suffixed ``.<run id>``.
+def isolate_streams(document: Mapping[str, object], run_id: str, prefix: str = "test:", nonce: str | None = None) -> dict[str, Any]:
+    """The fixture file with every ``test:`` stream it names suffixed ``.<run id>.<nonce>``.
 
-    Step cases name fixed streams; a run against a shared sandbox ledger must not collide with
-    an earlier run. Stream ids are replaced wherever they appear as whole JSON strings, inputs
-    and expected bodies alike.
+    Step cases name fixed streams; a run against a shared ledger must not collide with an earlier
+    run, nor with an earlier execution under the same run id, whose appends would come back as
+    replays. ``nonce`` is fresh for every call unless given. Stream ids are replaced wherever they
+    appear as whole JSON strings, inputs and expected bodies alike.
     """
+    suffix = f"{run_id}.{nonce if nonce is not None else secrets.token_hex(4)}"
     streams: set[str] = set()
     for case in cast(Sequence[Mapping[str, Any]], document["cases"]):
         for step in case.get("steps", []):
@@ -93,7 +97,7 @@ def isolate_streams(document: Mapping[str, object], run_id: str, prefix: str = "
                 streams.add(writer["stream"])
     text = json.dumps(document)
     for stream in sorted(streams, key=len, reverse=True):
-        text = text.replace(json.dumps(stream), json.dumps(f"{stream}.{run_id}"))
+        text = text.replace(json.dumps(stream), json.dumps(f"{stream}.{suffix}"))
     return cast(dict[str, Any], json.loads(text))
 
 
@@ -179,9 +183,42 @@ def publish(ledger: Subject, run_id: str, observed: ConformanceObservedData, jud
     return answers
 
 
+_COUNTS = {"pass": "pass", "fail": "fail", "cannot-tell": "cannotTell", "not-applicable": "notApplicable"}
+
+
+def _event_paths(directory: Path, run_id: str) -> list[Path]:
+    return [directory / f"{run_id}.observed.json", directory / f"{run_id}.judged.json"]
+
+
 def write_events(directory: Path, run_id: str, observed: ConformanceObservedData, judged: ConformanceJudgedData) -> list[Path]:
+    """Write the run's two events. A run already recorded there is never overwritten."""
     directory.mkdir(parents=True, exist_ok=True)
-    paths = [directory / f"{run_id}.observed.json", directory / f"{run_id}.judged.json"]
+    paths = _event_paths(directory, run_id)
+    existing = [path for path in paths if path.exists()]
+    if existing:
+        raise FileExistsError(f"{existing[0]} is already recorded; give this run its own --run-id or --out.")
     for path, data in zip(paths, (observed, judged)):
-        path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        with path.open("x", encoding="utf-8") as file:
+            file.write(json.dumps(data, indent=2) + "\n")
     return paths
+
+
+def read_events(directory: Path, run_id: str) -> tuple[ConformanceObservedData, ConformanceJudgedData]:
+    """A recorded run's two events, checked as publishing would, and against each other."""
+    observed, judged = (json.loads(path.read_text(encoding="utf-8")) for path in _event_paths(directory, run_id))
+    _checked("conformance.observed", observed)
+    _checked("conformance.judged", judged)
+    for key in ("runId", "attempt", "suite", "subject", "fixture", "episode"):
+        if observed.get(key) != judged.get(key):
+            raise ValueError(f"The recorded observation and judgement disagree on {key}.")
+    if observed["runId"] != run_id:
+        raise ValueError(f"The recorded run is {observed['runId']!r}, not {run_id!r}.")
+    if judged["cites"] != [{"streamId": stream_id(run_id), "streamVersion": 1}]:
+        raise ValueError(f"The judgement doesn't cite the observation at {stream_id(run_id)} version 1.")
+    results = judged["results"]
+    counts = {key: sum(1 for result in results if result["result"] == outcome) for outcome, key in _COUNTS.items()}
+    if judged["counts"] != counts or judged["verdict"] != conformance_verdict(results):
+        raise ValueError("The judgement's verdict or counts don't follow from its case results.")
+    if [result["caseId"] for result in results] != [case["caseId"] for case in observed["cases"]]:
+        raise ValueError("The judgement's cases aren't the observation's cases.")
+    return cast(ConformanceObservedData, observed), cast(ConformanceJudgedData, judged)

@@ -125,3 +125,70 @@ def test_the_cli_records_and_publishes_both_suite_kinds(tmp_path: Path, capsys: 
     assert sorted(path.name for path in (tmp_path / "runs").iterdir()) == ["cli-gov.judged.json", "cli-gov.observed.json", "cli-ledger.judged.json", "cli-ledger.observed.json"]
     assert out.err.count('"published": ["ok", "ok"]') == 2
     assert all(secret not in out.out + out.err for secret in [*CREDENTIALS.values(), fake_governance.MANAGEMENT])
+
+
+def test_two_executions_under_one_run_id_do_not_collide() -> None:
+    """The mistake behind conformance:ledger-storage-20261218T234442Z: a rerun under the same run
+    id appended to the first execution's probe streams, and every append came back a replay."""
+    with serve() as endpoint:
+        first, _ = _ledger_run(endpoint, "run-same")
+        second, _ = _ledger_run(endpoint, "run-same")
+    assert {r["result"] for r in first + second} == {"pass"}
+    assert isolate_streams(LEDGER_SUITE, "r", nonce="n") == isolate_streams(LEDGER_SUITE, "r", nonce="n")
+    assert isolate_streams(LEDGER_SUITE, "r") != isolate_streams(LEDGER_SUITE, "r")
+
+
+def _cli_ledger_run(tmp_path: Path, ledger: str, run_id: str, *extra: str) -> int:
+    (tmp_path / "creds.json").write_text(json.dumps(CREDENTIALS))
+    return main(["--fixtures", str(ROOT / "fixtures" / "ledger-storage.json"), "--endpoint", ledger, "--credentials", str(tmp_path / "creds.json"),
+                 "--subject-id", "fake-sandbox", "--seed", "1", "--run-id", run_id, "--out", str(tmp_path / "runs"), *extra])
+
+
+def test_a_recorded_run_is_never_overwritten_or_rerun(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    with serve() as ledger:
+        assert _cli_ledger_run(tmp_path, ledger, "kept") == 0
+        recorded = (tmp_path / "runs" / "kept.judged.json").read_text()
+        assert _cli_ledger_run(tmp_path, ledger, "kept") == 2
+    assert "Not run: kept is already recorded" in capsys.readouterr().err
+    assert (tmp_path / "runs" / "kept.judged.json").read_text() == recorded
+
+
+def test_publish_recorded_appends_the_reviewed_run_without_running(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    (tmp_path / "conformance").write_text(PUBLISH_CREDENTIALS["conformance"])
+    publishing = ["--publish-endpoint", "", "--publish-token-file", str(tmp_path / "conformance")]
+    with serve() as ledger:
+        assert _cli_ledger_run(tmp_path, ledger, "reviewed") == 0
+        observed = json.loads((tmp_path / "runs" / "reviewed.observed.json").read_text())
+        judged = json.loads((tmp_path / "runs" / "reviewed.judged.json").read_text())
+        publishing[1] = ledger
+        recorded = ["--publish-recorded", str(tmp_path / "runs"), "--run-id", "reviewed", *publishing]
+        assert main(recorded) == 0
+        # Again is a replay: the same two events, not a second run.
+        assert main(recorded) == 0
+        stream: Any = RastroLedger(ledger, PUBLISH_CREDENTIALS)({"step": 0, "call": "read-stream", "input": {"stream_id": "conformance:reviewed", "from_version": 1, "limit": 10}, "credential": "reader"})
+    assert [event["data"]["inline"] for event in stream["body"]["events"]] == [observed, judged]
+    assert capsys.readouterr().err.count('"published": ["ok", "ok"]') == 2
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        (lambda o, j: j.update(verdict="fails"), "don't follow from its case results"),
+        (lambda o, j: j["results"][0].update(result="fail"), "don't follow from its case results"),
+        (lambda o, j: j.update(runId="other"), "disagree on runId"),
+        (lambda o, j: j.update(cites=[{"streamId": "conformance:other", "streamVersion": 1}]), "doesn't cite"),
+    ],
+)
+def test_publish_recorded_refuses_a_run_that_does_not_hang_together(tmp_path: Path, capsys: pytest.CaptureFixture[str], change: Any, message: str) -> None:
+    (tmp_path / "conformance").write_text(PUBLISH_CREDENTIALS["conformance"])
+    with serve() as ledger:
+        assert _cli_ledger_run(tmp_path, ledger, "edited") == 0
+        paths = [tmp_path / "runs" / f"edited.{kind}.json" for kind in ("observed", "judged")]
+        observed, judged = (json.loads(path.read_text()) for path in paths)
+        change(observed, judged)
+        paths[1].write_text(json.dumps(judged))
+        status = main(["--publish-recorded", str(tmp_path / "runs"), "--run-id", "edited", "--publish-endpoint", ledger, "--publish-token-file", str(tmp_path / "conformance")])
+        stream: Any = RastroLedger(ledger, PUBLISH_CREDENTIALS)({"step": 0, "call": "read-stream", "input": {"stream_id": "conformance:edited", "from_version": 1, "limit": 10}, "credential": "reader"})
+    err = capsys.readouterr().err
+    assert status == 2 and "Not published" in err and message in err
+    assert stream["body"]["events"] == []
