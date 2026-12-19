@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "auto-bench-runner"
-version = "0.1.0"
+version = "0.2.0"
 description = "Runs lasm-conformance-fixtures against hosted stack applications and judges them with lasm-core"
 requires-python = ">=3.11"
 license = { text = "UNLICENSED" }

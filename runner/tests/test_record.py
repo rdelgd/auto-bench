@@ -192,3 +192,15 @@ def test_publish_recorded_refuses_a_run_that_does_not_hang_together(tmp_path: Pa
     err = capsys.readouterr().err
     assert status == 2 and "Not published" in err and message in err
     assert stream["body"]["events"] == []
+
+
+def test_observations_name_the_installed_runner() -> None:
+    import importlib.metadata
+    import tomllib
+
+    declared = tomllib.loads((ROOT / "runner" / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+    with serve() as endpoint:
+        results, observations = _ledger_run(endpoint, "run-version")
+    observed, _ = run_events("run-version", "ledger-storage", SUBJECT, fixture_envelope(ROOT / "fixtures" / "ledger-storage.json", "converted"), observations, results)  # type: ignore[arg-type]
+    assert observed["runner"] == {"name": "auto-bench-runner", "version": importlib.metadata.version("auto-bench-runner")}
+    assert observed["runner"]["version"] == declared

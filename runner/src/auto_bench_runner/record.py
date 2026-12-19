@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import datetime
 import hashlib
+import importlib.metadata
 import json
 import secrets
 from collections.abc import Callable, Mapping, Sequence
@@ -31,7 +32,8 @@ from lasm_core import (
 )
 from lasm_core.conformance_fixtures import CaseResult, FixtureCall, Observation
 
-RUNNER = {"name": "auto-bench-runner", "version": "0.1.0"}
+# Recorded in every observation, so it names the code that ran: the installed package's version.
+RUNNER = {"name": "auto-bench-runner", "version": importlib.metadata.version("auto-bench-runner")}
 FIXTURE_FORMAT = "lasm-conformance-fixtures/1"
 # Rastro caps a request at 2 MiB; one event stays well inside it, with room for the envelope.
 MAX_EVENT_BYTES = 1_000_000
